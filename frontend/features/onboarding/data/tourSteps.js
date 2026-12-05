@@ -80,7 +80,7 @@ export const TOUR_GROUPS = [
     steps: [
       {
         title: "Your coach dashboard",
-        body: `${APP_NAME} follows a simple order: add players, run sessions, record matches, then track readiness. Let's walk through it.`,
+        body: `${APP_NAME} follows a simple order: add players, run sessions, record matches, track readiness, then pick trial squads. Let's walk through it.`,
       },
       {
         target: nav("/coach/players"),
@@ -102,6 +102,11 @@ export const TOUR_GROUPS = [
         title: "4 · Track readiness",
         body: "See who's Ready (75% attendance and 2 matches) and what everyone else still needs.",
       },
+      {
+        target: nav("/coach/squad"),
+        title: "5 · Pick trial squads",
+        body: "Choose up to 5 Ready players for one sport and date, ranked by average score, then lock the squad.",
+      },
     ],
   },
   {
@@ -122,7 +127,7 @@ export const TOUR_GROUPS = [
       {
         target: ["main form"],
         title: "Profile and login together",
-        body: "Fill in the player's details and login email. After saving you'll see the login details to share with them.",
+        body: "Fill in the player's details and login email. A player can play more than one sport: use Add another sport. After saving you'll see the login details to share with them.",
       },
     ],
   },
@@ -209,7 +214,28 @@ export const TOUR_GROUPS = [
       {
         target: ['main [role="group"]'],
         title: "Who's Ready?",
-        body: "Filter by Ready or Not ready. Each player shows their attendance and matches, so you can see what they still need.",
+        body: "Filter by Ready or Not ready. A player with two sports has a row for each, because Ready is worked out per sport.",
+      },
+    ],
+  },
+  {
+    id: "coach-squad",
+    match: (path) => path === "/coach/squad",
+    steps: [
+      {
+        target: ['[data-tour="squad-picker"]'],
+        title: "Choose a sport and date",
+        body: "Pick the sport and the trial date. If there's no squad yet, Generate picks the top 5 Ready players by average score in that sport.",
+      },
+      {
+        target: ['[data-tour="squad-list"]'],
+        title: "The ranked squad",
+        body: "Players are ranked by average. With fewer than 5 Ready players the squad is marked SHORT. Use Swap to change a player while it's a draft. A player can be in only one squad per date.",
+      },
+      {
+        target: ['[data-tour="squad-lock"]'],
+        title: "Lock when it's final",
+        body: "Locking freezes the players and their averages for good. Anyone no longer Ready must be swapped out first.",
       },
     ],
   },
@@ -221,6 +247,11 @@ export const TOUR_GROUPS = [
         title: "Your dashboard",
         body: "Here you'll see your attendance, your matches and whether you're Ready for scouts. You need 75% attendance and 2 matches.",
       },
+      {
+        target: ['[data-tour="player-squads"]'],
+        title: "Your trial squads",
+        body: "See whether you're In or Out of each squad for your sports, and your average. A DRAFT can still change until your coach locks it.",
+      },
     ],
   },
   {
@@ -231,6 +262,22 @@ export const TOUR_GROUPS = [
         target: ['main input[aria-label="Search players"]'],
         title: "Find talent",
         body: "Only Ready players appear here. Search or filter by sport, then open a player to see their record.",
+      },
+      {
+        target: nav("/scout/squads"),
+        title: "Trial squads",
+        body: "Open Squads to see the players each coach picked and their averages.",
+      },
+    ],
+  },
+  {
+    id: "scout-squads",
+    match: (path) => path === "/scout/squads",
+    steps: [
+      {
+        target: ['[data-tour="scout-squad-picker"]'],
+        title: "Pick a squad",
+        body: "DRAFT squads can still change; LOCKED ones are final. Only Ready players are shown, with their average in that sport.",
       },
     ],
   },

@@ -27,7 +27,7 @@ export default function CoachSquadBoard() {
 
   return (
     <div className="space-y-6">
-      <Card title="Choose a squad">
+      <Card title="Choose a squad" data-tour="squad-picker">
         <div className="grid gap-4 sm:grid-cols-2">
           <Select label="Sport" options={options} value={sport} onChange={(e) => setSport(e.target.value)} />
           <Input label="Trial date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />

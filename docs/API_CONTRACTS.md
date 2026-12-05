@@ -844,7 +844,7 @@ Scout view of one Ready player (the player performance detail). A player who is 
 
 ## 3. Proposed endpoints
 
-### Trial squads (Round 2) – backend `IMPLEMENTED`, coach screen built
+### Trial squads (Round 2) – backend `IMPLEMENTED`, screens built
 
 Rules and decisions: [SQUAD_DECISIONS.md](SQUAD_DECISIONS.md). Same response envelope and session cookie as every other endpoint.
 

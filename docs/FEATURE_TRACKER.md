@@ -204,6 +204,12 @@ Judges' review: the multi-academy feature was unnecessary, so the app is back to
 - **Verification:** lint clean, 305 tests, build OK; headless-browser run for one player in and one out.
 - **Next:** part 5b, the scout squad screen.
 
+## Round 2, part 5b: scout squad screen (2026-12-05)
+
+- `/scout/squads` (nav: Squads): read-only squad with averages and DRAFT / LOCKED label; the server removes anyone not Ready.
+- **Verification:** lint clean, 305 tests, build OK; headless-browser run confirmed a non-Ready member is hidden.
+- **Next:** part 6, tutorial, test plan, README and final check.
+
 ## Surprise requirement (4 Nov, 11:00 IST)
 
 Record it here, then update the roadmap and affected contracts.

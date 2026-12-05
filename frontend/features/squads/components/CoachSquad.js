@@ -97,7 +97,7 @@ function LockPanel({ squad, busy, onLock }) {
   else if (notReady) blocker = "Swap out players who are no longer Ready first.";
 
   return (
-    <Card title="Lock squad" description="Freezes the players and their averages for good.">
+    <Card data-tour="squad-lock" title="Lock squad" description="Freezes the players and their averages for good.">
       {confirming ? (
         <div className="space-y-4">
           <Alert tone="warning" title="This can't be undone">
@@ -219,6 +219,7 @@ export default function CoachSquad({ sport, date, onCreated }) {
             </Alert>
           )}
           <Card
+            data-tour="squad-list"
             title={`${squad.sport} · ${formatDayLabel(squad.date)}`}
             description={draft ? "Averages are live until the squad is locked." : "Locked. Averages are as they were at lock."}
             padding={false}

@@ -18,7 +18,7 @@ export default function PlayerSquads() {
 
   const { squads } = result.data;
   return (
-    <Card title="Trial squads" description="Whether you're in or out, and your average in that sport." padding={false}>
+    <Card data-tour="player-squads" title="Trial squads" description="Whether you're in or out, and your average in that sport." padding={false}>
       {squads.length === 0 ? (
         <p className="px-5 py-6 text-sm text-slate-500 sm:px-6">No squad has been picked for your sports yet.</p>
       ) : (
