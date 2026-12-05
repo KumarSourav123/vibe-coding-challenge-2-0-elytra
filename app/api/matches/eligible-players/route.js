@@ -11,9 +11,9 @@ export const runtime = "nodejs";
 /** GET /api/matches/eligible-players?date=&sport= - see docs/API_CONTRACTS.md §2.17 */
 export async function GET(request) {
   try {
-    const coach = await requireRole(request, ROLES.COACH);
+    await requireRole(request, ROLES.COACH);
     const query = validateEligibleQuery(request.nextUrl.searchParams);
-    return successResponse(await getEligiblePlayers(query, coach.academy), "Eligible players fetched");
+    return successResponse(await getEligiblePlayers(query), "Eligible players fetched");
   } catch (error) {
     return handleRouteError(error);
   }

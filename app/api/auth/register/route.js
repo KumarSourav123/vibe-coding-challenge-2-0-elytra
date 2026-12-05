@@ -7,7 +7,7 @@ import { getSessionCookieOptions, SESSION_COOKIE_NAME } from "@/lib/authToken";
 
 export const runtime = "nodejs";
 
-/** POST /api/auth/register - join an academy with its join code, see docs/API_CONTRACTS.md §2.5 */
+/** POST /api/auth/register - Coach/Scout sign-up with an access code, see docs/API_CONTRACTS.md §2.5 */
 export async function POST(request) {
   try {
     const input = validateRegisterInput(await readJsonBody(request));

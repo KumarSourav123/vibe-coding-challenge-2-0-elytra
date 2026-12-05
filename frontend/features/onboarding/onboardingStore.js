@@ -4,11 +4,7 @@ import { useSyncExternalStore } from "react";
 
 // Browser-only onboarding state.
 // - localStorage  "athleteiq:onboarding": { mode: "on" | "off", seen: [tourGroupId] }  (mode missing = not asked yet)
-// - sessionStorage "athleteiq:new-academy": name of an academy created in this tab, until its popup is dismissed
-// - localStorage  "athleteiq:bonus-notice": "seen" once the evaluator popup (multi-academy bonus) is dismissed
 const TOUR_KEY = "athleteiq:onboarding";
-const ACADEMY_KEY = "athleteiq:new-academy";
-const BONUS_KEY = "athleteiq:bonus-notice";
 
 const listeners = new Set();
 const emit = () => listeners.forEach((listener) => listener());
@@ -55,10 +51,8 @@ const saveTour = (tour) => write("localStorage", TOUR_KEY, JSON.stringify(tour))
 /** `hydrated` is false during server render and the first client render. */
 export function useOnboarding() {
   const tourRaw = useSyncExternalStore(subscribe, () => read("localStorage", TOUR_KEY) ?? "", () => undefined);
-  const academyName = useSyncExternalStore(subscribe, () => read("sessionStorage", ACADEMY_KEY), () => undefined);
-  const bonusSeen = useSyncExternalStore(subscribe, () => read("localStorage", BONUS_KEY) === "seen", () => false);
-  if (tourRaw === undefined) return { hydrated: false, mode: null, seen: [], academyName: null, bonusSeen: true };
-  return { hydrated: true, ...parseTour(tourRaw), academyName, bonusSeen };
+  if (tourRaw === undefined) return { hydrated: false, mode: null, seen: [] };
+  return { hydrated: true, ...parseTour(tourRaw) };
 }
 
 export function setTourMode(mode) {
@@ -74,16 +68,4 @@ export function markTourGroupSeen(id) {
 export function replayTourGroup(id) {
   const tour = readTour();
   saveTour({ mode: "on", seen: tour.seen.filter((seenId) => seenId !== id) });
-}
-
-export function markAcademyCreated(name) {
-  write("sessionStorage", ACADEMY_KEY, name || "Your academy");
-}
-
-export function markBonusNoticeSeen() {
-  write("localStorage", BONUS_KEY, "seen");
-}
-
-export function clearAcademyCreated() {
-  write("sessionStorage", ACADEMY_KEY, null);
 }

@@ -3,9 +3,8 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { AppError } from "./errors";
 
 /**
- * Shared helpers for academy-scoped records (players, sessions, matches).
- * A record from another academy is reported exactly like an unknown id, so
- * one academy can never learn anything about another.
+ * Shared helpers for loading records by id (players, sessions, matches), so
+ * every service reports a bad or unknown id the same way.
  */
 
 /** 404 NOT_FOUND, e.g. notFoundError("Player") -> "Player not found". */
@@ -30,13 +29,13 @@ export function assertValidId(id, entity) {
 }
 
 /**
- * Load one record of `Model` by id **within the academy**.
+ * Load one record of `Model` by id.
  * @throws {AppError} 400 INVALID_ID or 404 NOT_FOUND
  */
-export async function findInAcademyOrThrow(Model, id, academyId, entity) {
+export async function findByIdOrThrow(Model, id, entity) {
   assertValidId(id, entity);
   await connectToDatabase();
-  const doc = await Model.findOne({ _id: id, academy: academyId });
+  const doc = await Model.findById(id);
   if (!doc) throw notFoundError(entity);
   return doc;
 }

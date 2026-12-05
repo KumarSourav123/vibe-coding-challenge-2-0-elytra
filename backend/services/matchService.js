@@ -2,13 +2,12 @@ import mongoose from "mongoose";
 import { Match, Player, Session } from "@/backend/models";
 import { ATTENDANCE_STATUS, SESSION_STATUS } from "@/backend/utils/constants";
 import { formatDateOnly } from "@/backend/utils/date";
-import { conflictError, findInAcademyOrThrow } from "@/backend/utils/academyScope";
+import { conflictError, findByIdOrThrow } from "@/backend/utils/recordLookup";
 import { AppError } from "@/backend/utils/errors";
 import { connectToDatabase } from "@/lib/mongodb";
 
 /**
- * Matches and scores (docs/API_CONTRACTS.md §2.17-2.21). Scoped to one
- * academy: other academies' matches and players look "not found".
+ * Matches and scores (docs/API_CONTRACTS.md §2.17-2.21).
  * Callers must already have checked the COACH role.
  *
  * Eligibility (core rule #7, Q3): active, same sport, and PRESENT in at least
@@ -19,8 +18,8 @@ import { connectToDatabase } from "@/lib/mongodb";
  * Attendance on a date+sport across sessions. A player counts as present if
  * any CLOSED session has them PRESENT; `absent` holds closed-session absences.
  */
-async function getAttendanceForDay(date, sport, academyId) {
-  const sessions = await Session.find({ academy: academyId, date, sport }).select("status attendance");
+async function getAttendanceForDay(date, sport) {
+  const sessions = await Session.find({ date, sport }).select("status attendance");
   const closed = sessions.filter((s) => s.status === SESSION_STATUS.CLOSED);
 
   const present = new Set();
@@ -36,11 +35,11 @@ async function getAttendanceForDay(date, sport, academyId) {
 }
 
 /** Players who may be selected for a match on this date and sport (§2.17). */
-export async function getEligiblePlayers({ date, sport }, academyId) {
+export async function getEligiblePlayers({ date, sport }) {
   await connectToDatabase();
-  const day = await getAttendanceForDay(date, sport, academyId);
+  const day = await getAttendanceForDay(date, sport);
   const players = day.present.size
-    ? await Player.find({ _id: { $in: [...day.present] }, academy: academyId, isActive: true, sport }).sort({ name: 1, _id: 1 })
+    ? await Player.find({ _id: { $in: [...day.present] }, isActive: true, sport }).sort({ name: 1, _id: 1 })
     : [];
 
   return {
@@ -55,10 +54,9 @@ export async function getEligiblePlayers({ date, sport }, academyId) {
  * All-or-nothing eligibility check. Returns the Player docs by id, or throws
  * 400 NOT_ELIGIBLE with one entry per offending participant.
  */
-async function assertParticipantsEligible(participants, { date, sport, academy }) {
-  const day = await getAttendanceForDay(date, sport, academy);
-  // Players of other academies are not found, exactly like unknown ids.
-  const players = await Player.find({ _id: { $in: participants.map((p) => p.playerId) }, academy });
+async function assertParticipantsEligible(participants, { date, sport }) {
+  const day = await getAttendanceForDay(date, sport);
+  const players = await Player.find({ _id: { $in: participants.map((p) => p.playerId) } });
   const playersById = new Map(players.map((p) => [String(p._id), p]));
   const dateLabel = formatDateOnly(date);
 
@@ -112,21 +110,19 @@ function toMatchDTO(match, playersById, { withParticipants = true } = {}) {
 
 async function loadPlayersFor(matches) {
   const ids = [...new Set(matches.flatMap((m) => m.participants.map((p) => String(p.player))))];
-  const academies = [...new Set(matches.map((m) => String(m.academy)))];
-  const players = ids.length ? await Player.find({ _id: { $in: ids }, academy: { $in: academies } }) : [];
+  const players = ids.length ? await Player.find({ _id: { $in: ids } }) : [];
   return new Map(players.map((p) => [String(p._id), p]));
 }
 
-const findMatchOrThrow = (id, academyId) => findInAcademyOrThrow(Match, id, academyId, "Match");
+const findMatchOrThrow = (id) => findByIdOrThrow(Match, id, "Match");
 
 const toParticipantDocs = (participants) =>
   participants.map(({ playerId, score }) => ({ player: new mongoose.Types.ObjectId(playerId), score }));
 
 export async function createMatch({ date, sport, opponent, participants }, coach) {
   await connectToDatabase();
-  const playersById = await assertParticipantsEligible(participants, { date, sport, academy: coach.academy });
+  const playersById = await assertParticipantsEligible(participants, { date, sport });
   const match = await Match.create({
-    academy: coach.academy,
     date,
     sport,
     opponent,
@@ -137,15 +133,15 @@ export async function createMatch({ date, sport, opponent, participants }, coach
 }
 
 /** @param {{ sport: string|null }} filters */
-export async function listMatches({ sport }, academyId) {
+export async function listMatches({ sport }) {
   await connectToDatabase();
-  const matches = await Match.find({ academy: academyId, ...(sport && { sport }) }).sort({ date: -1, createdAt: -1 });
+  const matches = await Match.find(sport ? { sport } : {}).sort({ date: -1, createdAt: -1 });
   const playersById = await loadPlayersFor(matches);
   return matches.map((m) => toMatchDTO(m, playersById, { withParticipants: false }));
 }
 
-export async function getMatch(id, academyId) {
-  const match = await findMatchOrThrow(id, academyId);
+export async function getMatch(id) {
+  const match = await findMatchOrThrow(id);
   return toMatchDTO(match, await loadPlayersFor([match]));
 }
 
@@ -153,13 +149,13 @@ export async function getMatch(id, academyId) {
  * Update opponent and/or replace participants. Eligibility is re-checked
  * against the match's (fixed) date and sport. Compare-and-set on __v.
  */
-export async function updateMatch(id, updates, academyId) {
-  const match = await findMatchOrThrow(id, academyId);
+export async function updateMatch(id, updates) {
+  const match = await findMatchOrThrow(id);
 
   const $set = {};
   if (updates.opponent !== undefined) $set.opponent = updates.opponent;
   if (updates.participants !== undefined) {
-    await assertParticipantsEligible(updates.participants, { date: match.date, sport: match.sport, academy: match.academy });
+    await assertParticipantsEligible(updates.participants, { date: match.date, sport: match.sport });
     $set.participants = toParticipantDocs(updates.participants);
   }
 

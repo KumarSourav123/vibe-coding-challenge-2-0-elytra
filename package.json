@@ -2,7 +2,7 @@
   "name": "athleteiq",
   "version": "0.1.0",
   "private": true,
-  "description": "AthleteIQ - sports academy management: players, practice attendance, matches and scouting readiness, with private multi-academy support.",
+  "description": "AthleteIQ - sports academy management: players, practice attendance, matches and scouting readiness for one sports academy.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,8 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm test && npm run build",
-    "seed": "node --env-file=.env.local --import ./scripts/register-alias.mjs scripts/seed.mjs",
-    "migrate:academy": "node --env-file=.env.local --import ./scripts/register-alias.mjs scripts/migrate-academy.mjs"
+    "seed": "node --env-file=.env.local --import ./scripts/register-alias.mjs scripts/seed.mjs"
   },
   "engines": {
     "node": ">=20.9.0"

@@ -12,9 +12,9 @@ export const runtime = "nodejs";
 /** GET /api/matches/:id - see docs/API_CONTRACTS.md §2.20 */
 export async function GET(request, { params }) {
   try {
-    const coach = await requireRole(request, ROLES.COACH);
+    await requireRole(request, ROLES.COACH);
     const { id } = await params;
-    return successResponse({ match: await getMatch(id, coach.academy) }, "Match fetched");
+    return successResponse({ match: await getMatch(id) }, "Match fetched");
   } catch (error) {
     return handleRouteError(error);
   }
@@ -23,10 +23,10 @@ export async function GET(request, { params }) {
 /** PATCH /api/matches/:id - see docs/API_CONTRACTS.md §2.21 */
 export async function PATCH(request, { params }) {
   try {
-    const coach = await requireRole(request, ROLES.COACH);
+    await requireRole(request, ROLES.COACH);
     const { id } = await params;
     const updates = validateUpdateMatchInput(await readJsonBody(request));
-    return successResponse({ match: await updateMatch(id, updates, coach.academy) }, "Match updated");
+    return successResponse({ match: await updateMatch(id, updates) }, "Match updated");
   } catch (error) {
     return handleRouteError(error);
   }

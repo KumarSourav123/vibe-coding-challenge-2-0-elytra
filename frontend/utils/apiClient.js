@@ -28,7 +28,7 @@ export function normalizeApiResponse(status, body) {
   };
 }
 
-/** True when a result means "this record doesn't exist" (unknown, malformed or another academy's id). */
+/** True when a result means "this record doesn't exist" (unknown or malformed id). */
 export function isNotFoundResult(result) {
   return result?.code === "NOT_FOUND" || result?.code === "INVALID_ID";
 }

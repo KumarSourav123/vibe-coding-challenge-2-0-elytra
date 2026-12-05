@@ -67,7 +67,7 @@ Every phase ends with: `npm run lint && npm test && npm run build` passing, the 
 **Delivered (with the team's decisions):**
 - One shared academy.
 - The Coach creates the player profile **and** login together, with a temporary password. The player must change it at first sign-in, and the Coach can reset it later.
-- Coach and Scout self-register at `/register` with access codes. (Later replaced by per-academy join codes; see Multi-academy below.)
+- Coach and Scout self-register at `/register` with access codes. (Briefly replaced by per-academy join codes, then restored in Round 2; see below.)
 - Any user can change their password at `/account/password`. A password change or reset signs out all other sessions (`sessionVersion`).
 - Sport names are normalized everywhere.
 
@@ -160,9 +160,11 @@ Every phase ends with: `npm run lint && npm test && npm run build` passing, the 
 
 ---
 
-## Multi-academy (added after Phase 6) ✅
+## Multi-academy (added after Phase 6, removed in Round 2)
 
-**Objective:** many academies on one deployment, each with fully private data.
+> **Removed in Round 2.** The judges asked for a single academy, so everything below was taken out again and Coach / Scout sign-up went back to access codes (`COACH_SIGNUP_CODE` / `SCOUT_SIGNUP_CODE`). Kept here as history only.
+
+**Objective (at the time):** many academies on one deployment, each with fully private data.
 
 **Delivered:**
 - An `Academy` model with per-academy coach and scout join codes, and an `academy` field on User, Player, Session and Match.

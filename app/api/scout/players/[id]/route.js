@@ -10,9 +10,9 @@ export const runtime = "nodejs";
 /** GET /api/scout/players/:id - Ready players only, see docs/API_CONTRACTS.md §2.26 */
 export async function GET(request, { params }) {
   try {
-    const scout = await requireRole(request, ROLES.SCOUT);
+    await requireRole(request, ROLES.SCOUT);
     const { id } = await params;
-    return successResponse(await getReadyPlayerForScout(id, scout.academy), "Player fetched");
+    return successResponse(await getReadyPlayerForScout(id), "Player fetched");
   } catch (error) {
     return handleRouteError(error);
   }

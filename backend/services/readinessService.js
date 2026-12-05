@@ -1,7 +1,7 @@
 import { Match, Player, Session } from "@/backend/models";
 import { ATTENDANCE_STATUS, READINESS_RULES, SESSION_STATUS } from "@/backend/utils/constants";
 import { formatDateOnly } from "@/backend/utils/date";
-import { findInAcademyOrThrow, notFoundError } from "@/backend/utils/academyScope";
+import { findByIdOrThrow, notFoundError } from "@/backend/utils/recordLookup";
 import { AppError } from "@/backend/utils/errors";
 import { connectToDatabase } from "@/lib/mongodb";
 
@@ -41,7 +41,7 @@ export function computePerformance({ matchesPlayed = 0, totalScore = 0, bestScor
 
 /**
  * Attendance and match stats per player, from two aggregations.
- * @param {mongoose.Types.ObjectId[]} playerIds limit to these (academy-scoped) players
+ * @param {mongoose.Types.ObjectId[]} playerIds limit to these players
  * @returns {Promise<Map<string, { completedSessions, sessionsAttended, matchesPlayed, totalScore, bestScore }>>}
  */
 async function aggregateStats(playerIds) {
@@ -109,9 +109,9 @@ async function readinessRows(query) {
   return players.map((p) => toReadinessRow(p, stats.get(String(p._id))));
 }
 
-/** Coach dashboard (§2.22). `summary` covers the whole academy, before filters. */
-export async function getCoachDashboard({ sport, readiness }, academyId) {
-  const all = await readinessRows({ academy: academyId });
+/** Coach dashboard (§2.22). `summary` covers every player, before filters. */
+export async function getCoachDashboard({ sport, readiness }) {
+  const all = await readinessRows({});
   const players = all.filter(
     (row) =>
       (!sport || row.player.sport === sport) &&
@@ -121,9 +121,9 @@ export async function getCoachDashboard({ sport, readiness }, academyId) {
   return { summary: { players: all.length, ready, notReady: all.length - ready }, players };
 }
 
-/** Scout list (§2.25): the academy's active AND Ready players only. */
-export async function listReadyPlayers({ sport }, academyId) {
-  const rows = await readinessRows({ academy: academyId, isActive: true, ...(sport && { sport }) });
+/** Scout list (§2.25): active AND Ready players only. */
+export async function listReadyPlayers({ sport }) {
+  const rows = await readinessRows({ isActive: true, ...(sport && { sport }) });
   return rows.filter((row) => row.readiness.isReady);
 }
 
@@ -131,8 +131,8 @@ export async function listReadyPlayers({ sport }, academyId) {
 async function buildPerformanceDetail(player) {
   const [stats, sessions, matches] = await Promise.all([
     aggregateStats([player._id]),
-    Session.find({ academy: player.academy, status: SESSION_STATUS.CLOSED, "attendance.player": player._id }).sort({ date: -1, closedAt: -1 }),
-    Match.find({ academy: player.academy, "participants.player": player._id }).sort({ date: -1, createdAt: -1 }),
+    Session.find({ status: SESSION_STATUS.CLOSED, "attendance.player": player._id }).sort({ date: -1, closedAt: -1 }),
+    Match.find({ "participants.player": player._id }).sort({ date: -1, createdAt: -1 }),
   ]);
 
   const id = String(player._id);
@@ -159,18 +159,18 @@ function toDetailResponse({ profile, readiness, performance, attendance, matches
   return { profile, readiness, performance, attendance, matches };
 }
 
-const findPlayerOrThrow = (id, academyId) => findInAcademyOrThrow(Player, id, academyId, "Player");
+const findPlayerOrThrow = (id) => findByIdOrThrow(Player, id, "Player");
 
-/** Coach view of any player in the academy (§2.23). */
-export async function getPlayerPerformance(id, academyId) {
-  const player = await findPlayerOrThrow(id, academyId);
+/** Coach view of any player (§2.23). */
+export async function getPlayerPerformance(id) {
+  const player = await findPlayerOrThrow(id);
   return toDetailResponse(await buildPerformanceDetail(player));
 }
 
 /** Signed-in player's own dashboard (§2.24). Identity comes only from the session user. */
 export async function getOwnDashboard(user) {
   await connectToDatabase();
-  const player = user.player ? await Player.findOne({ _id: user.player, academy: user.academy }) : null;
+  const player = user.player ? await Player.findById(user.player) : null;
   if (!player) {
     throw new AppError("No player profile is linked to this account", 404, [
       { code: "NO_PLAYER_PROFILE", message: "No player profile is linked to this account" },
@@ -183,8 +183,8 @@ export async function getOwnDashboard(user) {
  * Scout view of one player (§2.26). Not active or not Ready is reported
  * exactly like an unknown id, so scouts can't learn they exist.
  */
-export async function getReadyPlayerForScout(id, academyId) {
-  const player = await findPlayerOrThrow(id, academyId);
+export async function getReadyPlayerForScout(id) {
+  const player = await findPlayerOrThrow(id);
   if (!player.isActive) throw notFoundError("Player");
   const detail = await buildPerformanceDetail(player);
   if (!detail.readiness.isReady) throw notFoundError("Player");

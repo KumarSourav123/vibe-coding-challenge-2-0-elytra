@@ -1,8 +1,9 @@
+import { ROLES } from "@/backend/utils/constants";
 import { PASSWORD_MAX_LENGTH } from "@/backend/utils/password";
 import { checkEmail, checkNewPassword, checkString, createValidator } from "./common";
 
 const PERSON_NAME = { label: "Name", min: 2, max: 100 };
-const ACADEMY_NAME = { label: "Academy name", min: 2, max: 100 };
+const SELF_REGISTER_ROLES = [ROLES.COACH, ROLES.SCOUT];
 
 /**
  * Validate the POST /api/auth/login body.
@@ -25,34 +26,24 @@ export function validateLoginInput(body) {
 }
 
 /**
- * POST /api/auth/register - join an academy (docs/API_CONTRACTS.md §2.5).
- * The join code decides the role, so no role is accepted from the client.
+ * POST /api/auth/register - Coach or Scout sign-up with the role's access code
+ * (docs/API_CONTRACTS.md §2.5). PLAYER is rejected: players are created by a Coach.
+ * @returns {{ name: string, email: string, password: string, role: string, accessCode: string }}
  */
 export function validateRegisterInput(body) {
   const v = createValidator();
-  const joinCode = typeof body.joinCode === "string" ? body.joinCode.trim() : "";
-  if (!joinCode) v.add("joinCode", "Join code is required");
-  const input = {
-    joinCode,
-    name: checkString(v, "name", body.name, PERSON_NAME),
-    email: checkEmail(v, "email", body.email),
-    password: checkNewPassword(v, "password", body.password),
-  };
-  v.throwIfErrors();
-  return input;
-}
+  const name = checkString(v, "name", body.name, PERSON_NAME);
+  const email = checkEmail(v, "email", body.email);
+  const password = checkNewPassword(v, "password", body.password);
 
-/** POST /api/auth/register-academy - create an academy and its Head Coach (§2.5a). */
-export function validateRegisterAcademyInput(body) {
-  const v = createValidator();
-  const input = {
-    academyName: checkString(v, "academyName", body.academyName, ACADEMY_NAME),
-    name: checkString(v, "name", body.name, PERSON_NAME),
-    email: checkEmail(v, "email", body.email),
-    password: checkNewPassword(v, "password", body.password),
-  };
+  const role = SELF_REGISTER_ROLES.includes(body.role) ? body.role : undefined;
+  if (!role) v.add("role", "Role must be COACH or SCOUT");
+
+  const accessCode = typeof body.accessCode === "string" ? body.accessCode.trim() : "";
+  if (!accessCode) v.add("accessCode", "Access code is required");
+
   v.throwIfErrors();
-  return input;
+  return { name, email, password, role, accessCode };
 }
 
 /** Validate the POST /api/auth/change-password body. */

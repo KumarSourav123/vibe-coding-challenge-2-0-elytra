@@ -12,9 +12,9 @@ export const runtime = "nodejs";
 /** GET /api/players/:id - see docs/API_CONTRACTS.md §2.9 */
 export async function GET(request, { params }) {
   try {
-    const coach = await requireRole(request, ROLES.COACH);
+    await requireRole(request, ROLES.COACH);
     const { id } = await params;
-    return successResponse({ player: await getPlayer(id, coach.academy) }, "Player fetched");
+    return successResponse({ player: await getPlayer(id) }, "Player fetched");
   } catch (error) {
     return handleRouteError(error);
   }
@@ -23,10 +23,10 @@ export async function GET(request, { params }) {
 /** PATCH /api/players/:id - see docs/API_CONTRACTS.md §2.10 */
 export async function PATCH(request, { params }) {
   try {
-    const coach = await requireRole(request, ROLES.COACH);
+    await requireRole(request, ROLES.COACH);
     const { id } = await params;
     const updates = validateUpdatePlayerInput(await readJsonBody(request));
-    return successResponse({ player: await updatePlayer(id, updates, coach.academy) }, "Player updated");
+    return successResponse({ player: await updatePlayer(id, updates) }, "Player updated");
   } catch (error) {
     return handleRouteError(error);
   }

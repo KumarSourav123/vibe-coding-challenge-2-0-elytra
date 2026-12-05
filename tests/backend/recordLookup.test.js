@@ -1,9 +1,9 @@
 import mongoose from "mongoose";
 import { describe, expect, it } from "vitest";
-import { assertValidId, conflictError, notFoundError } from "@/backend/utils/academyScope";
+import { assertValidId, conflictError, notFoundError } from "@/backend/utils/recordLookup";
 import { AppError } from "@/backend/utils/errors";
 
-describe("academyScope helpers", () => {
+describe("recordLookup helpers", () => {
   it("builds the standard 404 for any entity", () => {
     const error = notFoundError("Session");
     expect(error).toBeInstanceOf(AppError);

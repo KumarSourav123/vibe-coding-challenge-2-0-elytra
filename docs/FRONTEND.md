@@ -27,7 +27,7 @@ frontend/
   utils/               apiClient, sport, date, config, cn
 ```
 
-**Features:** auth, academy, players, sessions, matches, readiness, coach (overview stats), evaluation (judging box), health, landing, onboarding (guided tour).
+**Features:** auth, players, sessions, matches, readiness, coach (overview stats), evaluation (judging box), health, landing, onboarding (guided tour).
 
 ---
 
@@ -66,11 +66,10 @@ frontend/
 
 | Feature | Screens |
 | --- | --- |
-| auth | Sign in, Create / Join academy, Change password |
-| academy | Academy page: members, rename and join codes (Head Coach) |
+| auth | Sign in, Coach / Scout sign-up with an access code, Change password |
 | players | List (search and filters), Add (shows login details once), Details (edit, deactivate, reset password, performance) |
 | sessions | List (Open / Closed tabs), New, Details (Present / Absent toggles, close with confirmation) |
 | matches | List, New (only eligible players offered), Details (scoreboard, edit) |
 | readiness | Coach readiness board, player dashboard, scout Ready list and detail |
 | onboarding | Guided tour for each page. Its on/off state is kept in the browser (`localStorage`) |
-| evaluation | Yellow judging box on Sign in and Join (only when evaluation mode is on) |
+| evaluation | Yellow judging box on Sign in and Sign up (only when evaluation mode is on) |

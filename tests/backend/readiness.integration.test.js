@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createAcademy } from "@/backend/services/academyService";
 import { GET as coachDashboardRoute } from "@/app/api/coach/dashboard/route";
 import { GET as playerDashboardRoute } from "@/app/api/player/dashboard/route";
 import { GET as performanceRoute } from "@/app/api/players/[id]/performance/route";
@@ -28,7 +27,6 @@ const id = (doc) => String(doc._id);
  */
 describe("readiness API (real records)", () => {
   let mongo;
-  let academy;
   const p = {};
   const cookie = {};
 
@@ -37,7 +35,6 @@ describe("readiness API (real records)", () => {
 
   beforeAll(async () => {
     mongo = await startTestDatabase("sports-academy-readiness-test");
-    academy = await createAcademy("Test Academy");
 
     for (const [key, name, extra] of [
       ["rhea", "Rhea Ready", {}],
@@ -46,12 +43,12 @@ describe("readiness API (real records)", () => {
       ["ina", "Ina Inactive", { isActive: false }],
       ["nova", "Nova New", {}],
     ]) {
-      p[key] = await Player.create({ academy: academy._id, name, age: 17, sport: "Cricket", ...extra });
+      p[key] = await Player.create({ name, age: 17, sport: "Cricket", ...extra });
     }
 
     const day = (n) => parseDateOnly(`2026-11-0${n}`);
     const closed = (n, marks) =>
-      Session.create({ academy: academy._id,
+      Session.create({ 
         date: day(n),
         sport: "Cricket",
         status: "CLOSED",
@@ -62,10 +59,10 @@ describe("readiness API (real records)", () => {
     await closed(2, [[p.rhea, "PRESENT"], [p.leo, "PRESENT"], [p.omar, "PRESENT"], [p.ina, "PRESENT"]]);
     await closed(3, [[p.rhea, "PRESENT"], [p.leo, "ABSENT"], [p.omar, "PRESENT"], [p.ina, "PRESENT"]]);
     await closed(4, [[p.rhea, "ABSENT"], [p.omar, "ABSENT"], [p.ina, "ABSENT"]]);
-    await Session.create({ academy: academy._id, date: day(5), sport: "Cricket", status: "OPEN", attendance: [{ player: p.rhea._id, status: "ABSENT" }] });
+    await Session.create({ date: day(5), sport: "Cricket", status: "OPEN", attendance: [{ player: p.rhea._id, status: "ABSENT" }] });
 
     const match = (n, opponent, scores) =>
-      Match.create({ academy: academy._id,
+      Match.create({ 
         date: day(n),
         sport: "Cricket",
         opponent,
@@ -83,7 +80,7 @@ describe("readiness API (real records)", () => {
     ];
     for (const [key, fields] of accounts) {
       const email = `${key}@academy.test`;
-      await createUser({ academy: academy._id, name: key, email, password: PASSWORD, ...fields });
+      await createUser({ name: key, email, password: PASSWORD, ...fields });
       cookie[key] = (await loginAs(email, PASSWORD)).cookie;
     }
   });
@@ -120,7 +117,7 @@ describe("readiness API (real records)", () => {
 
       const notReady = await json(await get(coachDashboardRoute, "/api/coach/dashboard?readiness=not_ready", cookie.coach));
       expect(notReady.players.map((r) => r.player.name)).toEqual(["Leo Low", "Nova New", "Omar One"]);
-      expect(notReady.summary.players).toBe(5); // summary is academy-wide
+      expect(notReady.summary.players).toBe(5); // summary covers every player
 
       const football = await json(await get(coachDashboardRoute, "/api/coach/dashboard?sport=football", cookie.coach));
       expect(football.players).toEqual([]);
@@ -231,7 +228,7 @@ describe("readiness API (real records)", () => {
   });
 
   it("recalculates live: one more match makes Omar Ready", async () => {
-    await Match.create({ academy: academy._id,
+    await Match.create({ 
       date: parseDateOnly("2026-11-02"),
       sport: "Cricket",
       opponent: "Late XI",

@@ -2,7 +2,7 @@
 
 A simple, step-by-step guide to check that everything works. No coding knowledge needed.
 
-You'll play every role yourself: first you **create an academy** (as its Head Coach), then you're a **Player**, then a **Scout**, and finally a **second academy** to prove each academy's data stays private. Follow the steps **in order**, because each step uses what you created in the step before.
+You'll play every role yourself: first you're a **Coach**, then a **Player**, then a **Scout**. Follow the steps **in order**, because each step uses what you created in the step before.
 
 ⏱️ **Time needed:** about 60 minutes.
 
@@ -18,7 +18,7 @@ Each step ends with **✅ Pass if**. If what you see matches, tick the box. If n
 | --- | --- | --- |
 | Address | http://localhost:3000 | The Vercel link, e.g. `https://your-app.vercel.app` |
 | How to open it | In the project folder, run `npm run dev` in a terminal. Wait until it says **Ready**, then open the address | Just open the link |
-| Join codes | Nothing to set up: you create your own academy, and its join codes appear on the **Academy** page | Same as local |
+| Access codes | Set `COACH_SIGNUP_CODE` and `SCOUT_SIGNUP_CODE` in `.env.local` (8+ characters each). **Write both in your notepad** | Ask the person who deployed it for the two codes (or use the yellow box, see below) |
 
 Everything below works the same on both. Wherever this guide says **"the site"**, use your address from this table.
 
@@ -26,13 +26,11 @@ Everything below works the same on both. Wherever this guide says **"the site"**
 
 ### Shortcut for judges (evaluation mode)
 
-When you first open the site, a popup introduces the **bonus feature: multiple academies**. Click **Create your own academy** to try it, or **Got it** to close it. It appears once per browser.
-
 If the site runs with **evaluation mode** on, you'll see a yellow **"For evaluation only"** box:
 - On **Sign in**, with ready-made Coach, Scout and Player logins. Click **Use** to fill the form.
-- On **Create account → Join an academy**, with the demo academy's join codes. Click **Use** to fill the code.
+- On **Create account**, with the Coach and Scout access codes. Click **Use** to pick the role and fill the code.
 
-You can use these to look around quickly. For the full test, still follow the parts below, which create your own academy.
+You can use these to look around quickly. For the full test, still follow the parts below, which create your own accounts.
 
 ### Guided tour
 
@@ -68,29 +66,26 @@ You'll write down a few passwords as you go.
 
 ---
 
-## Part 2 – Create your academy
+## Part 2 – Create your coach account
 
-Anyone can create a new academy. Whoever creates it becomes its **Head Coach**. Other coaches and scouts join later with a **join code** the Head Coach gives them.
+Coaches and scouts sign up with an **access code** from the academy: one code for coaches, one for scouts. Players don't sign up; their coach creates their login.
 
-**Window 1:** click **Sign in**, then **Create or join an academy** (under the form).
+**Window 1:** click **Sign in**, then **Create a coach or scout account** (under the form).
 
-- [ ] **2.1** Check the two tabs at the top: **Create an academy** and **Join an academy**.
+- [ ] **2.1** Check the two choices at the top: **I'm a Coach** and **I'm a Scout**.
   ✅ Pass if there's no way to sign up as a player. The page says players get their login from their coach.
 
-- [ ] **2.2** Choose **Create an academy**. Fill in: Academy name `Test Cricket Academy`, your name `Coach Kim`, email `kim@test.com`, password `CoachKim123`, and a **different** password in "Confirm password". Click **Create academy**.
+- [ ] **2.2** Choose **I'm a Coach**. Fill in: access code `wrong-code-1`, your name `Coach Kim`, email `kim@test.com`, password `CoachKim123` (twice). Click **Create account**.
+  ✅ Pass if the access code box says **"Invalid access code"**.
+
+- [ ] **2.3** Type the **coach access code** from your notepad, but a **different** password in "Confirm password". Click **Create account**.
   ✅ Pass if you see **"Passwords do not match"**.
 
-- [ ] **2.3** Type `CoachKim123` in both password boxes and click **Create academy**.
-  ✅ Pass if you land on the **Coach overview** ("Welcome back, Coach"). The sidebar shows the academy name **Test Cricket Academy** at the top, and **"Head Coach"** under your name at the bottom.
+- [ ] **2.4** Type `CoachKim123` in both password boxes and click **Create account**.
+  ✅ Pass if you land on the **Coach overview** ("Welcome back, Coach"), and **"Coach"** shows under your name at the bottom of the sidebar.
 
-- [ ] **2.4** Sidebar → **Academy**.
-  ✅ Pass if you see two codes that look like `K7P2-9QX4-M3T8`: a **Coach join code** and a **Scout join code**, each with a **Copy** button. **Write both codes in your notepad.** You'll use them later.
-
-- [ ] **2.5** Log out (the icon next to your name at the bottom of the sidebar). Go to sign-up, choose **Join an academy**, and type `AAAA-BBBB-CCCC` as the join code.
-  ✅ Pass if it says **"This join code doesn't match any academy"**.
-
-- [ ] **2.6** Type the **Coach join code** from your notepad.
-  ✅ Pass if a green box says **"You're joining Test Cricket Academy as a Coach"**. Don't finish signing up. Go back to **Sign in**.
+- [ ] **2.5** Log out (the icon next to your name at the bottom of the sidebar). Go to sign-up, choose **I'm a Coach**, and use the **scout** access code.
+  ✅ Pass if it says **"Invalid access code"**: each role needs its own code. Go back to **Sign in**.
 
 - [ ] **2.7** Log in as `kim@test.com`, first with a **wrong password**.
   ✅ Pass if you see **"Invalid email or password"**, and then the right password (`CoachKim123`) works.
@@ -308,14 +303,14 @@ Players can only ever see **their own** records.
 
 ## Part 10 – What a scout sees
 
-Scouts join an academy with its **scout join code**, and can only see that academy's players who are **Ready**.
+Scouts sign up with the **scout access code**, and can only see players who are **Ready**.
 
-**Window 2:** sign-up page (**Sign in** → **Create or join an academy**) → **Join an academy**.
+**Window 2:** sign-up page (**Sign in** → **Create a coach or scout account**).
 
-- [ ] **10.1** Type the **Scout join code** from your notepad.
-  ✅ Pass if the green box says **"You're joining Test Cricket Academy as a Scout"**.
+- [ ] **10.1** Choose **I'm a Scout** and type the **scout access code** from your notepad.
+  ✅ Pass if the text under the choice says scouts see only Ready players.
 
-- [ ] **10.2** Finish signing up: `Scout Sam`, `sam@test.com`, password `ScoutSam123` (twice) → **Join academy**.
+- [ ] **10.2** Finish signing up: `Scout Sam`, `sam@test.com`, password `ScoutSam123` (twice) → **Create account**.
   ✅ Pass if you land on **Ready players**, and the list shows **only Arjun**.
 
 - [ ] **10.3** Click **Arjun**.
@@ -329,9 +324,6 @@ Scouts join an academy with its **scout join code**, and can only see that acade
 
 - [ ] **10.6** **Window 1:** set Arjun back to **Active**. **Window 2:** refresh.
   ✅ Pass if Arjun is back.
-
-- [ ] **10.7** **Window 1:** sidebar → **Academy**.
-  ✅ Pass if **Scout Sam** is listed under "Coaches & scouts".
 
 ---
 
@@ -351,29 +343,10 @@ Scouts join an academy with its **scout join code**, and can only see that acade
 
 ---
 
-## Part 12 – Academies stay separate
+## Part 12 – A second coach shares the same academy
 
-Each academy's players, sessions, matches and readiness are private.
-
-**Window 2:** log out. Then sign up → **Create an academy**: `Other Academy`, `Olga Owner`, `olga@test.com`, password `OlgaOwner123`.
-
-- [ ] **12.1** Look at **Players**, **Sessions**, **Matches** and **Readiness**.
-  ✅ Pass if all are **empty**. Olga can't see anything from Test Cricket Academy.
-
-- [ ] **12.2** **Window 1:** open Arjun's player page and copy the address from the address bar. **Window 2:** paste it.
-  ✅ Pass if Olga sees **"Player not found"**, even with the exact address.
-
-- [ ] **12.3** **Window 2:** create a **Cricket** session for today.
-  ✅ Pass if the attendance list says there are **no active Cricket players** (Arjun, Bela and Chen belong to the other academy).
-
-- [ ] **12.4** **Window 2:** sidebar → **Academy**.
-  ✅ Pass if Olga has her **own, different** join codes, and only she is listed.
-
-- [ ] **12.5** **Window 1:** Academy → **Scout join code** → **Generate a new code** → confirm. Then in Window 2, log out, go to sign-up → **Join an academy**, and type the **old** scout code from your notepad.
-  ✅ Pass if it says **"This join code doesn't match any academy"**. Old codes stop working as soon as a new one is made.
-
-- [ ] **12.6** *(Optional)* Join Test Cricket Academy as a **second coach** using the coach join code (e.g. `coach2@test.com`).
-  ✅ Pass if the second coach sees the same players as Coach Kim. On their **Academy** page it says join codes are managed by the Head Coach, with no codes shown.
+- [ ] **12.1** **Window 2:** log out. Sign up as **I'm a Coach** with the coach access code: `Coach Two`, `coach2@test.com`, password `CoachTwo123` (twice).
+  ✅ Pass if Coach Two sees the **same players, sessions and matches** as Coach Kim. There is one academy, shared by every coach.
 
 ---
 
@@ -404,7 +377,6 @@ Do these once the app is deployed on Vercel.
 - [ ] **L.1** The live link opens over **https://** (a padlock in the address bar).
 - [ ] **L.2** System status on the home page shows **Operational**.
 - [ ] **L.3** Parts 2–12 work exactly as they did locally.
-- [ ] **L.3b** If the live database already had data from before academies existed, the person who deployed ran `npm run migrate:academy` once (against the live database). Old accounts can sign in and see their data.
 - [ ] **L.4** Open the live site on a **phone** and log in as a player. The dashboard is readable.
 - [ ] **L.5** Refresh any page while logged in. You stay logged in.
 - [ ] **L.6** Leave the site for 10 minutes, come back and click around. It still works (the first load may be a little slower).
@@ -417,9 +389,8 @@ Do these once the app is deployed on Vercel.
 - A closed session can **never** be changed. That's on purpose.
 - A match's **date and sport** can't be changed after it's created, but the opponent, players and scores can.
 - Players **can't sign up** by themselves. Their coach creates their account.
-- Anyone can create a new academy. That's on purpose: a new academy starts empty and can't see any other academy.
-- One email address belongs to one academy. To be in two academies, use two emails.
-- Only the **Head Coach** (the person who created the academy) can see and change the join codes.
+- There is **one academy**. Every coach sees and manages all players.
+- Coaches and scouts need the academy's **access code** to sign up. Without the code (or if it isn't set), sign-up for that role is turned off.
 
 ---
 
@@ -449,7 +420,6 @@ These prove the **server** itself blocks bad actions, even if someone bypasses t
 | Player (Bela) | `/api/scout/players` | **FORBIDDEN** |
 | Scout | `/api/coach/dashboard` | **FORBIDDEN** |
 | Scout | `/api/scout/players/` + Bela's id (from her coach page address) | **NOT_FOUND** (she isn't Ready) |
-| Olga (Other Academy) | `/api/players/` + Arjun's id | **NOT_FOUND** (other academy) |
 | Anyone | `/api/health` | `"status":"connected"` |
 
 You can also run the automated test suite in the project folder: `npm test` should report **all tests passed**.

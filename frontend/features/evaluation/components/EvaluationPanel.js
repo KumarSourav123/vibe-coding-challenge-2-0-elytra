@@ -46,20 +46,24 @@ function Row({ label, value, mono = true, actions }) {
 
 /**
  * Competition-only helper. When the server runs with EVALUATION_MODE=true it
- * shows the demo academy's join codes (variant "join") or the demo logins
+ * shows the Coach/Scout access codes (variant "signup") or the demo logins
  * (variant "login") for copy-paste; otherwise it renders nothing.
  *
- * @param {{ variant: "join"|"login", onUseCode?: (code: string) => void,
+ * @param {{ variant: "signup"|"login", onUseCode?: (role: "COACH"|"SCOUT", code: string) => void,
  *           onUseAccount?: (credentials: { email: string, password: string }) => void }} props
  */
 export default function EvaluationPanel({ variant, onUseCode, onUseAccount }) {
   const { result } = useApiQuery("evaluation-info", () => getEvaluationInfo());
   if (!result?.ok) return null;
 
-  const { academy, joinCodes, demoAccounts, demoPassword } = result.data;
-  const showJoin = variant === "join" && joinCodes;
+  const { accessCodes, demoAccounts, demoPassword } = result.data;
+  const codes = [
+    ["COACH", "Coach access code", accessCodes?.coach],
+    ["SCOUT", "Scout access code", accessCodes?.scout],
+  ].filter(([, , code]) => code);
+  const showSignup = variant === "signup" && codes.length > 0;
   const showLogin = variant === "login" && demoAccounts.length > 0 && demoPassword;
-  if (!showJoin && !showLogin) return null;
+  if (!showSignup && !showLogin) return null;
 
   return (
     <section aria-label="Evaluation codes" className="rounded-xl border border-amber-300 bg-amber-50 p-4">
@@ -68,19 +72,16 @@ export default function EvaluationPanel({ variant, onUseCode, onUseAccount }) {
         <div>
           <p className="text-sm font-semibold text-amber-900">For evaluation only</p>
           <p className="mt-0.5 text-xs leading-relaxed text-amber-800">
-            {showJoin
-              ? `These are the join codes of "${academy.name}", shown here so judges can copy-paste them. In normal use they are kept secret by the academy's Head Coach.`
-              : `Ready-made demo logins in "${academy.name}", shown here so judges can sign in quickly. In normal use these are kept secret.`}
+            {showSignup
+              ? "The Coach and Scout access codes, shown here so judges can copy-paste them. In normal use the academy keeps them secret."
+              : "Ready-made demo logins, shown here so judges can sign in quickly. In normal use these are kept secret."}
           </p>
         </div>
       </div>
 
       <div className="mt-3 space-y-2">
-        {showJoin &&
-          [
-            ["Coach join code", joinCodes.coach],
-            ["Scout join code", joinCodes.scout],
-          ].map(([label, code]) => (
+        {showSignup &&
+          codes.map(([role, label, code]) => (
             <Row
               key={label}
               label={label}
@@ -88,7 +89,7 @@ export default function EvaluationPanel({ variant, onUseCode, onUseAccount }) {
               actions={
                 <>
                   <CopyButton value={code} />
-                  {onUseCode && <UseButton onClick={() => onUseCode(code)} />}
+                  {onUseCode && <UseButton onClick={() => onUseCode(role, code)} />}
                 </>
               }
             />

@@ -11,10 +11,10 @@ export const runtime = "nodejs";
 /** POST /api/players/:id/reset-password - see docs/API_CONTRACTS.md §2.11 */
 export async function POST(request, { params }) {
   try {
-    const coach = await requireRole(request, ROLES.COACH);
+    await requireRole(request, ROLES.COACH);
     const { id } = await params;
     const input = validateResetPasswordInput(await readJsonBody(request));
-    return successResponse({ player: await resetPlayerPassword(id, input, coach.academy) }, "Password reset");
+    return successResponse({ player: await resetPlayerPassword(id, input) }, "Password reset");
   } catch (error) {
     return handleRouteError(error);
   }

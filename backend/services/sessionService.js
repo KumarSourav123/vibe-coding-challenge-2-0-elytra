@@ -1,13 +1,12 @@
 import { Player, Session } from "@/backend/models";
 import { ATTENDANCE_STATUS, SESSION_STATUS } from "@/backend/utils/constants";
 import { formatDateOnly } from "@/backend/utils/date";
-import { conflictError, findInAcademyOrThrow, notFoundError } from "@/backend/utils/academyScope";
+import { conflictError, findByIdOrThrow, notFoundError } from "@/backend/utils/recordLookup";
 import { AppError } from "@/backend/utils/errors";
 import { connectToDatabase } from "@/lib/mongodb";
 
 /**
  * Practice sessions and attendance (docs/API_CONTRACTS.md §2.12-2.16).
- * Scoped to one academy: other academies' sessions and players look "not found".
  * Callers must already have checked the COACH role.
  *
  * Writes use a compare-and-set on { status: OPEN, __v } so a closed session
@@ -19,12 +18,12 @@ const sessionClosed = () =>
     { code: "SESSION_CLOSED", message: "This session is closed and can no longer be changed" },
   ]);
 
-/** Active players of the academy whose sport matches - the session's eligible roster (Q1). */
-export function findEligiblePlayers(sport, academyId) {
-  return Player.find({ academy: academyId, sport, isActive: true }).sort({ name: 1, _id: 1 });
+/** Active players whose sport matches - the session's eligible roster (Q1). */
+export function findEligiblePlayers(sport) {
+  return Player.find({ sport, isActive: true }).sort({ name: 1, _id: 1 });
 }
 
-const findSessionOrThrow = (id, academyId) => findInAcademyOrThrow(Session, id, academyId, "Session");
+const findSessionOrThrow = (id) => findByIdOrThrow(Session, id, "Session");
 
 /**
  * Apply a compare-and-set update to an OPEN session at a known version.
@@ -83,12 +82,12 @@ async function toSessionDetail(session) {
   const isOpen = session.status === SESSION_STATUS.OPEN;
   const records = new Map(session.attendance.map((r) => [String(r.player), r]));
 
-  const eligible = isOpen ? await findEligiblePlayers(session.sport, session.academy) : [];
+  const eligible = isOpen ? await findEligiblePlayers(session.sport) : [];
   const eligibleIds = new Set(eligible.map((p) => String(p._id)));
 
   // Players with a record who are not (or no longer) in the eligible list.
   const otherIds = [...records.keys()].filter((id) => !eligibleIds.has(id));
-  const others = otherIds.length ? await Player.find({ _id: { $in: otherIds }, academy: session.academy }) : [];
+  const others = otherIds.length ? await Player.find({ _id: { $in: otherIds } }) : [];
   const othersById = new Map(others.map((p) => [String(p._id), p]));
 
   const roster = [
@@ -111,14 +110,14 @@ async function toSessionDetail(session) {
 
 export async function createSession({ date, sport }, coach) {
   await connectToDatabase();
-  const session = await Session.create({ academy: coach.academy, date, sport, createdBy: coach._id });
+  const session = await Session.create({ date, sport, createdBy: coach._id });
   return toSessionDetail(session);
 }
 
 /** @param {{ status: "open"|"closed"|"all", sport: string|null }} filters */
-export async function listSessions({ status, sport }, academyId) {
+export async function listSessions({ status, sport }) {
   await connectToDatabase();
-  const query = { academy: academyId };
+  const query = {};
   if (status !== "all") query.status = status === "open" ? SESSION_STATUS.OPEN : SESSION_STATUS.CLOSED;
   if (sport) query.sport = sport;
 
@@ -128,15 +127,15 @@ export async function listSessions({ status, sport }, academyId) {
   const openSports = [...new Set(sessions.filter((s) => s.status === SESSION_STATUS.OPEN).map((s) => s.sport))];
   const eligibleBySport = new Map(openSports.map((s) => [s, new Set()]));
   if (openSports.length) {
-    const players = await Player.find({ academy: academyId, sport: { $in: openSports }, isActive: true }).select("_id sport");
+    const players = await Player.find({ sport: { $in: openSports }, isActive: true }).select("_id sport");
     for (const p of players) eligibleBySport.get(p.sport).add(String(p._id));
   }
 
   return sessions.map((s) => toSessionDTO(s, eligibleBySport.get(s.sport) ?? new Set()));
 }
 
-export async function getSession(id, academyId) {
-  return toSessionDetail(await findSessionOrThrow(id, academyId));
+export async function getSession(id) {
+  return toSessionDetail(await findSessionOrThrow(id));
 }
 
 /**
@@ -144,12 +143,11 @@ export async function getSession(id, academyId) {
  * eligible, nothing is saved and every offending entry is reported.
  * @param {Array<{ playerId: string, status: string }>} records
  */
-export async function markAttendance(id, records, academyId) {
-  const session = await findSessionOrThrow(id, academyId);
+export async function markAttendance(id, records) {
+  const session = await findSessionOrThrow(id);
   if (session.status === SESSION_STATUS.CLOSED) throw sessionClosed();
 
-  // Players of other academies are not found, exactly like unknown ids.
-  const players = await Player.find({ _id: { $in: records.map((r) => r.playerId) }, academy: session.academy });
+  const players = await Player.find({ _id: { $in: records.map((r) => r.playerId) } });
   const playersById = new Map(players.map((p) => [String(p._id), p]));
 
   const errors = [];
@@ -176,12 +174,12 @@ export async function markAttendance(id, records, academyId) {
 }
 
 /** Close the session once every eligible player is marked. Irreversible. */
-export async function closeSession(id, academyId) {
-  const session = await findSessionOrThrow(id, academyId);
+export async function closeSession(id) {
+  const session = await findSessionOrThrow(id);
   if (session.status === SESSION_STATUS.CLOSED) throw sessionClosed();
 
   const markedIds = new Set(session.attendance.map((r) => String(r.player)));
-  const missing = (await findEligiblePlayers(session.sport, session.academy)).filter((p) => !markedIds.has(String(p._id)));
+  const missing = (await findEligiblePlayers(session.sport)).filter((p) => !markedIds.has(String(p._id)));
   if (missing.length) {
     throw new AppError(
       `Mark every eligible player before closing (${missing.length} unmarked)`,

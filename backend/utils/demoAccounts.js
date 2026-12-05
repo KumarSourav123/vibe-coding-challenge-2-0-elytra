@@ -1,13 +1,11 @@
 import { ROLES } from "./constants";
 
 /**
- * Demo academy and accounts created by `npm run seed`, and shown to judges
+ * Demo accounts created by `npm run seed`, and shown to judges
  * when EVALUATION_MODE is on (docs/API_CONTRACTS.md §2.27).
  */
-export const DEMO_ACADEMY_NAME = "Demo Academy";
-
 export const DEMO_ACCOUNTS = [
-  { name: "Coach Demo", email: "coach@academy.test", role: ROLES.COACH, isHeadCoach: true },
+  { name: "Coach Demo", email: "coach@academy.test", role: ROLES.COACH },
   { name: "Scout Demo", email: "scout@academy.test", role: ROLES.SCOUT },
   {
     name: "Player Demo",

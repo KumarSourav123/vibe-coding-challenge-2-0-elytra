@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST as changePasswordRoute } from "@/app/api/auth/change-password/route";
 import { GET as meRoute } from "@/app/api/auth/me/route";
-import { createAcademy } from "@/backend/services/academyService";
 import { ROLES } from "@/backend/utils/constants";
 import { createUser, loginAs, startTestDatabase, stopTestDatabase } from "../helpers/db";
 import { makeRequest, sessionCookieFrom } from "../helpers/requests";
@@ -11,22 +10,19 @@ const changePassword = (body, cookie) =>
 const me = (cookie) => meRoute(makeRequest("/api/auth/me", { cookie }));
 
 // Password change (§2.6) against a real in-memory MongoDB. Registration is
-// covered in academy.integration.test.js.
+// covered in register.integration.test.js.
 describe("POST /api/auth/change-password", () => {
   let mongo;
-  let academy;
 
   beforeAll(async () => {
     mongo = await startTestDatabase("sports-academy-account-test");
-    academy = await createAcademy("Test Academy");
-    await createUser({ academy: academy._id, name: "Coach Z", email: "z@academy.test", password: "z-password-1", role: ROLES.COACH });
+    await createUser({ name: "Coach Z", email: "z@academy.test", password: "z-password-1", role: ROLES.COACH });
   });
 
   afterAll(() => stopTestDatabase(mongo));
 
   it("full first-login flow: blocked until changed, then old sessions stop working", async () => {
     await createUser({
-      academy: academy._id,
       name: "Temp Player",
       email: "temp.player@academy.test",
       password: "Welcome@123",
@@ -40,7 +36,7 @@ describe("POST /api/auth/change-password", () => {
     const res = await changePassword({ currentPassword: "Welcome@123", newPassword: "MyOwnPass99" }, first.cookie);
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.data.user).toMatchObject({ mustChangePassword: false, academy: { name: "Test Academy" } });
+    expect(body.data.user).toMatchObject({ mustChangePassword: false });
 
     const newCookie = sessionCookieFrom(res);
     expect(newCookie).toBeTruthy();

@@ -7,7 +7,7 @@ export default function RegisterPage() {
   return (
     <AuthCard
       title="Get started"
-      description="Create a new academy, or join one with a code from its Head Coach. Players get their login from their coach."
+      description="Coaches and scouts sign up with the access code the academy gave them. Players get their login from their coach."
       footer={<AuthFooterLink prompt="Already have an account?" href="/login" label="Sign in" />}
     >
       <RegisterForm />

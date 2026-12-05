@@ -10,9 +10,9 @@ export const runtime = "nodejs";
 /** GET /api/players/:id/performance - see docs/API_CONTRACTS.md §2.23 */
 export async function GET(request, { params }) {
   try {
-    const coach = await requireRole(request, ROLES.COACH);
+    await requireRole(request, ROLES.COACH);
     const { id } = await params;
-    return successResponse(await getPlayerPerformance(id, coach.academy), "Performance fetched");
+    return successResponse(await getPlayerPerformance(id), "Performance fetched");
   } catch (error) {
     return handleRouteError(error);
   }

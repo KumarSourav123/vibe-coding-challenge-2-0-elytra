@@ -12,7 +12,7 @@ export const TOUR_GROUPS = [
     steps: [
       {
         title: `Welcome to ${APP_NAME}`,
-        body: `${APP_NAME} helps sports academies track practice attendance, record matches and show scouts which players are match-ready. Here's a quick look around.`,
+        body: `${APP_NAME} helps a sports academy track practice attendance, record matches and show scouts which players are match-ready. Here's a quick look around.`,
       },
       {
         target: ["#roles"],
@@ -27,7 +27,7 @@ export const TOUR_GROUPS = [
       {
         target: ['main a[href="/register"]', 'a[href="/register"]'],
         title: "Start here",
-        body: "Head Coach? Create your academy. Joining as a coach or scout? You'll need a join code from your Head Coach. Players get their login from their coach.",
+        body: "Coaches and scouts sign up with the access code the academy gave them. Players get their login from their coach.",
       },
     ],
   },
@@ -37,13 +37,13 @@ export const TOUR_GROUPS = [
     steps: [
       {
         target: ['form [role="group"]'],
-        title: "Create or join",
-        body: "Choose Create an academy if you're the Head Coach. Choose Join an academy if someone sent you a join code.",
+        title: "Coach or scout?",
+        body: "Pick the kind of account you need. Coaches run the academy; scouts only see Ready players.",
       },
       {
-        target: ['form input[name="academyName"]', 'form input[name="joinCode"]'],
-        title: "Your academy",
-        body: "Type your academy's name, or paste the join code you received. A join code decides whether you join as a coach or a scout.",
+        target: ['form input[name="accessCode"]'],
+        title: "Your access code",
+        body: "Paste the access code the academy gave you. Coaches and scouts each have their own code.",
       },
       {
         target: ['form button[type="submit"]'],
@@ -80,43 +80,27 @@ export const TOUR_GROUPS = [
     steps: [
       {
         title: "Your coach dashboard",
-        body: `${APP_NAME} follows a simple order: invite your team, add players, run sessions, record matches, then track readiness. Let's walk through it.`,
-      },
-      {
-        target: nav("/coach/academy"),
-        title: "1 · Invite your team",
-        body: "Open Academy to copy the join codes for your coaches and scouts, and send them over.",
+        body: `${APP_NAME} follows a simple order: add players, run sessions, record matches, then track readiness. Let's walk through it.`,
       },
       {
         target: nav("/coach/players"),
-        title: "2 · Add players",
+        title: "1 · Add players",
         body: "Create each player's profile and login. You'll get login details to share with them.",
       },
       {
         target: nav("/coach/sessions"),
-        title: "3 · Run practice sessions",
+        title: "2 · Run practice sessions",
         body: "Mark every player Present or Absent, then close the session to lock attendance.",
       },
       {
         target: nav("/coach/matches"),
-        title: "4 · Record matches",
+        title: "3 · Record matches",
         body: "Pick players who were present at that day's closed session and enter their scores.",
       },
       {
         target: nav("/coach/readiness"),
-        title: "5 · Track readiness",
+        title: "4 · Track readiness",
         body: "See who's Ready (75% attendance and 2 matches) and what everyone else still needs.",
-      },
-    ],
-  },
-  {
-    id: "coach-academy",
-    match: (path) => path === "/coach/academy",
-    steps: [
-      {
-        target: ["main code"],
-        title: "Your join codes",
-        body: "Copy a code and send it to the coach or scout you want to invite. They enter it on the sign-up page under Join an academy.",
       },
     ],
   },

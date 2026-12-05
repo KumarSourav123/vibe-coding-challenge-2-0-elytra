@@ -32,7 +32,7 @@ export default function HomePage() {
                 Sign in
               </Button>
               <Button size="lg" variant="secondary" href="/register">
-                Create your academy
+                Create an account
               </Button>
             </div>
           </div>

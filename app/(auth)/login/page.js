@@ -8,8 +8,8 @@ export default function LoginPage() {
   return (
     <AuthCard
       title="Welcome back"
-      description="Sign in to your academy account. You'll land in your own area."
-      footer={<AuthFooterLink prompt="New here?" href="/register" label="Create or join an academy" />}
+      description="Sign in to your account. You'll land in your own area."
+      footer={<AuthFooterLink prompt="New here?" href="/register" label="Create a coach or scout account" />}
     >
       {/* useSearchParams (for ?next=) needs a Suspense boundary. */}
       <Suspense>

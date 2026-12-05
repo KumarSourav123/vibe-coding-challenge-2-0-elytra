@@ -25,7 +25,7 @@ const STATUS_OPTIONS = [
   { value: "inactive", label: "Inactive" },
 ];
 
-/** Academy player list with search, sport and status filters. */
+/** Player list with search, sport and status filters. */
 export default function PlayerList() {
   const [search, setSearch] = useState("");
   const [sport, setSport] = useState("");
