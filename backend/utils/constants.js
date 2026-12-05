@@ -24,6 +24,9 @@ export const SQUAD_STATUS = Object.freeze({
   LOCKED: "LOCKED",
 });
 
+/** A trial squad has at most this many players; fewer is "SHORT". */
+export const MAX_SQUAD_SIZE = 5;
+
 /** A player can play 1 to this many sports. */
 export const MAX_SPORTS_PER_PLAYER = 5;
 

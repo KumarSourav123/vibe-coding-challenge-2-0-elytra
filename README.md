@@ -1,8 +1,8 @@
 # AthleteIQ
 
-**AthleteIQ** is a web app for a sports academy. Coaches track **practice attendance** and **match scores**, players follow their own progress, and scouts see only the players who are **ready**.
+**AthleteIQ** is a web app for a sports academy. Coaches track **practice attendance** and **match scores** and pick **trial squads**, players follow their own progress, and scouts see only the players who are **ready**.
 
-🌐 **Live site:** athleteiq-elytra.vercel.app
+🌐 **Live site:**(https://athleteiq-elytra.vercel.app/)
 
 ---
 
@@ -10,9 +10,9 @@
 
 | Role | What they do |
 | --- | --- |
-| **Coach** | Adds players, runs practice sessions, marks attendance, records matches and scores |
-| **Player** | Sees only their own attendance, matches and readiness |
-| **Scout** | Sees only the players who are **Ready** |
+| **Coach** | Adds players, runs practice sessions, marks attendance, records matches and scores, picks trial squads |
+| **Player** | Sees only their own attendance, matches, readiness and squad result |
+| **Scout** | Sees only the players who are **Ready**, and the squads |
 
 ---
 
@@ -22,7 +22,8 @@
 2. **Add players.** The coach adds each player with an email and a temporary password. The player picks their own password at first sign-in.
 3. **Practice sessions.** Create a session, mark each player **Present** or **Absent**, then **close** it. A closed session can't be changed.
 4. **Matches.** Only players who were **Present** at that day's closed session can be picked. Enter a score for each.
-5. **Readiness.** AthleteIQ works out who is Ready on its own.
+5. **Readiness.** AthleteIQ works out who is Ready on its own, separately for each sport.
+6. **Trial squads.** The coach generates a squad, adjusts it and locks it.
 
 ### When is a player "Ready"?
 
@@ -33,7 +34,8 @@
 ## Features
 
 - Three roles, each with its own pages and permissions
-- Add, edit, deactivate and reset players
+- Add, edit, deactivate and reset players, each with 1 to 5 sports
+- Trial squads with ranking, swapping, locking and role-based views
 - Practice sessions with attendance that locks when closed
 - Matches with per-player scores, open to present players only
 - Live readiness for coaches, a personal dashboard for players, and a Ready list for scouts
@@ -42,14 +44,15 @@
 
 ---
 
-## Coming in Round 2: trial squads (planned, not built yet)
+## Trial squads
 
-The coach will pick a squad of up to 5 **Ready** players for one sport and date. Our main decisions:
+The coach picks a squad of up to **5 Ready players** for one sport and date.
 
-- Ranked by average score in that sport; ties go to more matches, then higher attendance, then lower player ID.
-- One squad per player per date, even across sports. Drafts count.
-- Scouts and players can see drafts, labelled **DRAFT**. A locked squad can never change.
-- A scout never sees a player who isn't Ready.
+- Ranked by average score in that sport (0 is a real score; no score comes last). Ties: more matches, then higher attendance, then lower player ID.
+- Fewer than 5 Ready players: all are in, and the squad is marked **SHORT**.
+- One squad per player per date, even across sports.
+- The coach can swap players while it's a **DRAFT**. A **LOCKED** squad can never change.
+- A scout never sees a player who isn't Ready. A player sees only **In / Out** and their own average.
 
 All rules and decisions: [docs/SQUAD_DECISIONS.md](docs/SQUAD_DECISIONS.md).
 
@@ -88,8 +91,8 @@ app/        Pages (what you see) and API routes (/api/...)
 frontend/   Screens and reusable UI pieces, grouped by feature
 backend/    Rules and data: models, services, validation, security checks
 lib/        Shared basics: database connection, login tokens, role paths
-tests/      270+ automated tests, run against a real (temporary) database
-docs/       All documentation
+tests/      300+ automated tests, run against a real (temporary) database
+zdocs/       All documentation
 ```
 
 - **Stack:** Next.js, React, MongoDB with Mongoose, and Tailwind CSS. Logins are built in-house with Node's built-in crypto, with no auth library.

@@ -210,6 +210,12 @@ Judges' review: the multi-academy feature was unnecessary, so the app is back to
 - **Verification:** lint clean, 305 tests, build OK; headless-browser run confirmed a non-Ready member is hidden.
 - **Next:** part 6, tutorial, test plan, README and final check.
 
+## Round 2, part 6: wrap-up (2026-12-05)
+
+- Tutorial steps for the squad screens; shared `findOwnPlayer`, `round1` and `MAX_SQUAD_SIZE` replace duplicated code.
+- README, architecture, backend, API index and manual test plan (Part 14) updated.
+- **Verification:** lint clean, 34 test files / 305 tests, build OK, live run of the coach, scout and player squad flows.
+
 ## Surprise requirement (4 Nov, 11:00 IST)
 
 Record it here, then update the roadmap and affected contracts.

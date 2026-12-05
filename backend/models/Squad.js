@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { SQUAD_STATUS } from "@/backend/utils/constants";
+import { MAX_SQUAD_SIZE, SQUAD_STATUS } from "@/backend/utils/constants";
 import { normalizeSport } from "@/backend/utils/sport";
 import { toJSONTransform } from "@/backend/utils/schemaHelpers";
 
@@ -36,7 +36,7 @@ const squadSchema = new mongoose.Schema(
     members: {
       type: [memberSchema],
       default: [],
-      validate: { validator: (list) => list.length <= 5, message: "A squad has at most 5 players" },
+      validate: { validator: (list) => list.length <= MAX_SQUAD_SIZE, message: `A squad has at most ${MAX_SQUAD_SIZE} players` },
     },
     isShort: { type: Boolean, default: true },
     lockedAt: { type: Date, default: null },

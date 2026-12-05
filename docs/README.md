@@ -21,6 +21,7 @@ Start with the document that matches what you want to do.
 | Word | Meaning |
 | --- | --- |
 | Access code | A secret code the academy gives coaches (or scouts) so they can sign up. Set in `.env` as `COACH_SIGNUP_CODE` / `SCOUT_SIGNUP_CODE` |
+| Squad | Up to 5 Ready players for one sport and date. *Draft* can change; *locked* can't. *Short* means fewer than 5 |
 | Session | A practice session. It's *open* while attendance is marked and *closed* once final |
 | Ready | At least 75% attendance in closed sessions **and** at least 2 matches played |
 | Evaluation mode | A switch that shows demo logins and access codes to judges |

@@ -15,6 +15,7 @@ Contract status values: `DRAFT` (proposed, may change) → `AGREED` (both develo
 | Players | `POST /api/players` · `GET /api/players` · `GET /api/players/:id` · `PATCH /api/players/:id` · `POST /api/players/:id/reset-password` · `GET /api/players/:id/performance` | Coach |
 | Sessions | `POST /api/sessions` · `GET /api/sessions` · `GET /api/sessions/:id` · `POST /api/sessions/:id/attendance` · `POST /api/sessions/:id/close` | Coach |
 | Matches | `GET /api/matches/eligible-players` · `POST /api/matches` · `GET /api/matches` · `GET /api/matches/:id` · `PATCH /api/matches/:id` | Coach |
+| Squads | `POST /api/squads` · `GET /api/squads/:id/candidates` · `PATCH /api/squads/:id/members` · `POST /api/squads/:id/lock` (Coach) · `GET /api/squads` (Coach, Scout) · `GET /api/player/squads` (Player) | By role |
 | Dashboards | `GET /api/coach/dashboard` (Coach) · `GET /api/player/dashboard` (Player) · `GET /api/scout/players` · `GET /api/scout/players/:id` (Scout) | By role |
 | Other | `GET /api/health` · `GET /api/evaluation` (only in evaluation mode) | Public |
 
@@ -842,7 +843,7 @@ Scout view of one Ready player (the player performance detail). A player who is 
 
 ---
 
-## 3. Proposed endpoints
+## 3. Trial squad endpoints
 
 ### Trial squads (Round 2) – backend `IMPLEMENTED`, screens built
 

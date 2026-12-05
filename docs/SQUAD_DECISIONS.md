@@ -1,6 +1,6 @@
 # Trial Squad: Rules and Decisions (Round 2)
 
-**Status: multiple sports (section 4) and the squad backend are built. The coach, player and scout screens are built.** The API is in [API_CONTRACTS.md](API_CONTRACTS.md#3-proposed-endpoints). If the organisers answer any point differently, **their answer wins**.
+**Status: multiple sports (section 4) and the squad backend are built. The coach, player and scout screens are built.** The API is in [API_CONTRACTS.md](API_CONTRACTS.md#3-trial-squad-endpoints). If the organisers answer any point differently, **their answer wins**.
 
 ## 1. The rules (from the problem statement)
 

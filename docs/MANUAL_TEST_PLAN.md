@@ -4,7 +4,7 @@ A simple, step-by-step guide to check that everything works. No coding knowledge
 
 You'll play every role yourself: first you're a **Coach**, then a **Player**, then a **Scout**. Follow the steps **in order**, because each step uses what you created in the step before.
 
-⏱️ **Time needed:** about 60 minutes.
+⏱️ **Time needed:** about 75 minutes.
 
 Each step ends with **✅ Pass if**. If what you see matches, tick the box. If not, write it down in the [Problems found](#problems-found) table at the end.
 
@@ -365,6 +365,30 @@ Scouts sign up with the **scout access code**, and can only see players who are 
 
 - [ ] **13.4** Open Chen's player page.
   ✅ Pass if there is a separate **Cricket** and **Football** section.
+
+---
+
+## Part 14 – Trial squads
+
+Needs Ready Cricket players (from Parts 6–8). Use a trial date you don't mind keeping: locked squads can't be deleted.
+
+- [ ] **14.1** **Coach:** sidebar → **Squads**. Pick **Cricket** and a date → **Generate squad**.
+  ✅ Pass if only Ready players appear, best average first, marked **DRAFT** (and **SHORT** with fewer than 5).
+
+- [ ] **14.2** Try **Swap** on a member.
+  ✅ Pass if only other Ready, free players are offered (or it says none is free).
+
+- [ ] **14.3** **Scout:** sidebar → **Squads**.
+  ✅ Pass if the same players and averages show, with no edit buttons.
+
+- [ ] **14.4** **Player** (one in the squad, then one not in it): open the dashboard.
+  ✅ Pass if the **Trial squads** card says **In** or **Out** with only their own average.
+
+- [ ] **14.5** **Coach:** **Lock squad** → **Yes, lock squad**.
+  ✅ Pass if it says **LOCKED** and the Swap buttons are gone.
+
+- [ ] **14.6** Add **Football** to a squad member and make them Football-Ready (2 matches, 75%). Generate **Football** for the **same date**.
+  ✅ Pass if they are skipped, with the reason.
 
 ---
 

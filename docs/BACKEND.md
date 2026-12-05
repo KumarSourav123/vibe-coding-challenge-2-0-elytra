@@ -30,6 +30,7 @@ app/api/<feature>/route.js   1. requireRole()       who is calling?   (backend/m
 | `sessionService.js` | Practice sessions: create, list, roster, mark attendance, close |
 | `matchService.js` | Matches: eligible players, create, list, get, update |
 | `readinessService.js` | Ready rule (`computeReadiness`), coach dashboard, player dashboard, scout list |
+| `squadService.js` | Trial squads: generate, rank, view by role, swap, lock, player's own result |
 | `evaluationService.js` | Access codes and demo logins for judges (only when `EVALUATION_MODE=true`) |
 | `healthService.js` | Database health check |
 
@@ -39,7 +40,7 @@ One file per feature, plus `common.js` (shared checks for text, email, new passw
 
 ### `backend/models/`: database shapes
 
-`User`, `Player`, `Session`, `Match`. Import them from `@/backend/models`.
+`User`, `Player`, `Session`, `Match`, `Squad`. Import them from `@/backend/models`.
 
 ### `backend/utils/`: shared helpers
 
@@ -51,6 +52,7 @@ One file per feature, plus `common.js` (shared checks for text, email, new passw
 | `password.js` | scrypt hashing and checking (Node's built-in crypto) |
 | `date.js` / `sport.js` | `"YYYY-MM-DD"` dates, and sport names (`"cricket "` → `"Cricket"`) |
 | `constants.js` | Roles, statuses, Ready thresholds (75%, 2 matches) |
+| `number.js` / `ownPlayer.js` | `round1()` for display values, and `findOwnPlayer(user)` for a signed-in player's profile |
 | `demoAccounts.js` | The demo accounts used by `npm run seed` |
 | `request.js` / `schemaHelpers.js` | Safe JSON body reading, and shared model pieces |
 
@@ -63,7 +65,7 @@ One file per feature, plus `common.js` (shared checks for text, email, new passw
 
 ### `lib/`
 
-`mongodb.js` (cached connection), `authToken.js` (signed tokens and cookie settings, using Web Crypto), and `roles.js` (role → home page).
+`mongodb.js` (cached connection), `authToken.js` (signed tokens and cookie settings, using Web Crypto), and `roles.js` (role → home page) and `migrations.js` (one-time data upgrades on connect).
 
 ---
 
@@ -72,7 +74,7 @@ One file per feature, plus `common.js` (shared checks for text, email, new passw
 1. **Load records by id with `findByIdOrThrow(Model, id, "Entity")`**, so bad and unknown ids always give the same 400 / 404.
 2. **Never trust ids from the browser for permissions.** A player's own data comes from `user.player`.
 3. **Closed sessions are final.** Session writes use a compare-and-set on `{ status: "OPEN", __v }`. Don't call `save()` on a session.
-4. **Readiness is calculated, never stored.**
+4. **Readiness is calculated, never stored**, per sport, only in `readinessService`. Squads reuse it.
 5. **Passwords are always hashed** with `hashPassword()`. The User model rejects anything else.
 
 ---

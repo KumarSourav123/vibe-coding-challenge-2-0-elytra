@@ -2,7 +2,8 @@ import { Match, Player, Session } from "@/backend/models";
 import { ATTENDANCE_STATUS, READINESS_RULES, SESSION_STATUS } from "@/backend/utils/constants";
 import { formatDateOnly } from "@/backend/utils/date";
 import { findByIdOrThrow, notFoundError } from "@/backend/utils/recordLookup";
-import { AppError } from "@/backend/utils/errors";
+import { round1 } from "@/backend/utils/number";
+import { findOwnPlayer } from "@/backend/utils/ownPlayer";
 import { connectToDatabase } from "@/lib/mongodb";
 
 /**
@@ -10,8 +11,6 @@ import { connectToDatabase } from "@/lib/mongodb";
  * computed from real records:
  *   READY = attendance >= 75% of CLOSED sessions AND matches played >= 2
  */
-
-const round1 = (n) => Math.round(n * 10) / 10;
 
 /**
  * Pure readiness rule. The threshold uses integer arithmetic, so exactly 75%
@@ -189,14 +188,7 @@ export async function getPlayerPerformance(id) {
 
 /** Signed-in player's own dashboard (§2.24). Identity comes only from the session user. */
 export async function getOwnDashboard(user) {
-  await connectToDatabase();
-  const player = user.player ? await Player.findById(user.player) : null;
-  if (!player) {
-    throw new AppError("No player profile is linked to this account", 404, [
-      { code: "NO_PLAYER_PROFILE", message: "No player profile is linked to this account" },
-    ]);
-  }
-  return buildPerformanceDetail(player);
+  return buildPerformanceDetail(await findOwnPlayer(user));
 }
 
 /**

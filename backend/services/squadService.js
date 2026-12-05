@@ -1,7 +1,9 @@
 import { Player, Squad } from "@/backend/models";
 import { readinessRows } from "@/backend/services/readinessService";
-import { ROLES, SQUAD_STATUS } from "@/backend/utils/constants";
+import { MAX_SQUAD_SIZE, ROLES, SQUAD_STATUS } from "@/backend/utils/constants";
 import { AppError } from "@/backend/utils/errors";
+import { round1 } from "@/backend/utils/number";
+import { findOwnPlayer } from "@/backend/utils/ownPlayer";
 import { conflictError, findByIdOrThrow, notFoundError } from "@/backend/utils/recordLookup";
 import { connectToDatabase } from "@/lib/mongodb";
 
@@ -11,9 +13,6 @@ import { connectToDatabase } from "@/lib/mongodb";
  * Callers must already have checked the role.
  */
 
-export const MAX_SQUAD_SIZE = 5;
-
-const round1 = (n) => Math.round(n * 10) / 10;
 const isDuplicateKey = (error) => error?.code === 11000;
 
 const squadExists = () =>
@@ -278,13 +277,7 @@ export async function lockSquad(id) {
  * the session user, never from the request.
  */
 export async function getOwnSquads(user) {
-  await connectToDatabase();
-  const player = user.player ? await Player.findById(user.player) : null;
-  if (!player) {
-    throw new AppError("No player profile is linked to this account", 404, [
-      { code: "NO_PLAYER_PROFILE", message: "No player profile is linked to this account" },
-    ]);
-  }
+  const player = await findOwnPlayer(user);
 
   const [squads, rows] = await Promise.all([
     Squad.find({ $or: [{ sport: { $in: player.sports } }, { "members.player": player._id }] }).sort({ date: -1, sport: 1 }),
