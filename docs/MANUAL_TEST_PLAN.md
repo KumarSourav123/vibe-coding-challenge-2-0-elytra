@@ -350,6 +350,24 @@ Scouts sign up with the **scout access code**, and can only see players who are 
 
 ---
 
+## Part 13 – Players with two sports
+
+**Window 1 (coach):**
+
+- [ ] **13.1** Players → open **Chen** → **Edit** → **Add another sport**, type `football`, **Save changes**.
+  ✅ Pass if the page shows **"Cricket, Football"**.
+
+- [ ] **13.2** Sidebar → **Readiness**.
+  ✅ Pass if Chen has **two rows**, one for Cricket and one for Football, and the Football row shows 0 sessions and 0 matches.
+
+- [ ] **13.3** Create a **Football** session.
+  ✅ Pass if Chen is on its attendance list.
+
+- [ ] **13.4** Open Chen's player page.
+  ✅ Pass if there is a separate **Cricket** and **Football** section.
+
+---
+
 ## The 11 official competition tests
 
 All are covered by the steps above:

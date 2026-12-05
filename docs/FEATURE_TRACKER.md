@@ -177,6 +177,13 @@ Judges' review: the multi-academy feature was unnecessary, so the app is back to
 - **Existing data:** old `academy` / `isHeadCoach` fields in the database are simply ignored. Records from different test academies now appear together, so a fresh database (or a clean-up) is advised before judging.
 - **Verification:** `npm run check` passes (lint clean, 31 files / 273 tests, build OK). Live smoke test (31 checks): access-code sign-up for coach and scout, wrong code rejected, a second coach sees the same players, sessions → close → matches → Ready, scout sees only Ready players, player password change, removed endpoints and the Academy page return 404.
 
+## Round 2, part 2: multiple sports (2026-12-05)
+
+- A player now has `sports` (1 to 5). Existing players are converted automatically on first connect (`lib/migrations.js`); the old field is kept.
+- Readiness and performance are worked out per sport on every screen; scouts only receive Ready sports.
+- **Verification:** lint clean, 32 test files / 276 tests, build OK; live test with an old-style player and a two-sport player passed.
+- **Next:** part 3, the squad backend.
+
 ## Surprise requirement (4 Nov, 11:00 IST)
 
 Record it here, then update the roadmap and affected contracts.

@@ -28,7 +28,7 @@ export default function ScoutPlayerList() {
   const term = search.trim().toLowerCase();
   const all = result?.ok ? result.data.players : [];
   const rows = all.filter((row) => row.player.name.toLowerCase().includes(term));
-  const sportOptions = buildSportFilterOptions(all.map((r) => r.player.sport), sport);
+  const sportOptions = buildSportFilterOptions(all.map((r) => r.sport), sport);
 
   return (
     <Card padding={false}>
@@ -63,11 +63,11 @@ export default function ScoutPlayerList() {
         <>
           {/* Phones: one tappable card per player. Tablets and up: the full table. */}
           <MobileList>
-            {rows.map(({ player, readiness, performance }) => (
-              <MobileListItem key={player.id} href={`/scout/players/${player.id}`} leading={<Avatar name={player.name} size="sm" />}>
+            {rows.map(({ player, sport: rowSport, readiness, performance }) => (
+              <MobileListItem key={`${player.id}-${rowSport}`} href={`/scout/players/${player.id}`} leading={<Avatar name={player.name} size="sm" />}>
                     <p className="truncate font-medium text-slate-900">{player.name}</p>
                     <p className="truncate text-xs text-slate-500">
-                      {player.sport} · {player.age} yrs
+                      {rowSport} · {player.age} yrs
                     </p>
                     <dl className="mt-2 grid grid-cols-4 gap-2 text-xs">
                       {[
@@ -98,8 +98,8 @@ export default function ScoutPlayerList() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {rows.map(({ player, readiness, performance }) => (
-                  <tr key={player.id} className="group relative transition-colors hover:bg-slate-50/70">
+                {rows.map(({ player, sport: rowSport, readiness, performance }) => (
+                  <tr key={`${player.id}-${rowSport}`} className="group relative transition-colors hover:bg-slate-50/70">
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
                         <Avatar name={player.name} size="sm" />
@@ -111,7 +111,7 @@ export default function ScoutPlayerList() {
                             {player.name}
                           </Link>
                           <p className="text-xs text-slate-500">
-                            {player.sport} · {player.age} yrs
+                            {rowSport} · {player.age} yrs
                           </p>
                         </div>
                       </div>
@@ -129,7 +129,7 @@ export default function ScoutPlayerList() {
             </table>
           </div>
           <TableFooter loading={loading}>
-            {rows.length} Ready player{rows.length === 1 ? "" : "s"}
+            {rows.length} Ready {rows.length === 1 ? "entry" : "entries"}
           </TableFooter>
         </>
       )}

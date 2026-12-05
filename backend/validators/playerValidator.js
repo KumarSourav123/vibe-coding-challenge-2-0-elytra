@@ -1,4 +1,5 @@
-import { normalizeSport } from "@/backend/utils/sport";
+import { MAX_SPORTS_PER_PLAYER } from "@/backend/utils/constants";
+import { normalizeSport, normalizeSports } from "@/backend/utils/sport";
 import {
   checkBoolean,
   checkEmail,
@@ -10,10 +11,24 @@ import {
 
 const NAME = { label: "Name", min: 2, max: 100 };
 const AGE = { label: "Age", min: 5, max: 60 };
-const SPORT = { label: "Sport", min: 1, max: 50 };
+const SPORT_MAX_LENGTH = 50;
 const STATUSES = ["active", "inactive", "all"];
 const SEARCH_MAX_LENGTH = 100;
-const UPDATABLE_FIELDS = ["name", "age", "sport", "email", "isActive"];
+const UPDATABLE_FIELDS = ["name", "age", "sports", "email", "isActive"];
+
+/** sports: a list of 1 to 5 names. Repeats (after normalizing) are merged. */
+function checkSports(v, value) {
+  const isText = (s) => typeof s === "string" && s.trim() !== "";
+  if (!Array.isArray(value) || value.length === 0 || !value.every(isText)) {
+    return v.add("sports", "Choose at least one sport");
+  }
+  const sports = normalizeSports(value);
+  if (sports.length > MAX_SPORTS_PER_PLAYER) return v.add("sports", `Choose at most ${MAX_SPORTS_PER_PLAYER} sports`);
+  if (sports.some((s) => s.length > SPORT_MAX_LENGTH)) {
+    return v.add("sports", `Sport must be at most ${SPORT_MAX_LENGTH} characters`);
+  }
+  return sports;
+}
 
 /** POST /api/players body (docs/API_CONTRACTS.md §2.7). */
 export function validateCreatePlayerInput(body) {
@@ -21,7 +36,7 @@ export function validateCreatePlayerInput(body) {
   const input = {
     name: checkString(v, "name", body.name, NAME),
     age: checkInteger(v, "age", body.age, AGE),
-    sport: normalizeSport(checkString(v, "sport", body.sport, SPORT)),
+    sports: checkSports(v, body.sports),
     email: checkEmail(v, "email", body.email),
     temporaryPassword: checkNewPassword(v, "temporaryPassword", body.temporaryPassword, "Temporary password"),
   };
@@ -41,7 +56,7 @@ export function validateUpdatePlayerInput(body) {
   const updates = {};
   if (body.name !== undefined) updates.name = checkString(v, "name", body.name, NAME);
   if (body.age !== undefined) updates.age = checkInteger(v, "age", body.age, AGE);
-  if (body.sport !== undefined) updates.sport = normalizeSport(checkString(v, "sport", body.sport, SPORT));
+  if (body.sports !== undefined) updates.sports = checkSports(v, body.sports);
   if (body.email !== undefined) updates.email = checkEmail(v, "email", body.email);
   if (body.isActive !== undefined) updates.isActive = checkBoolean(v, "isActive", body.isActive, "isActive");
 

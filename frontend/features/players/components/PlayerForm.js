@@ -10,12 +10,16 @@ import { generateTemporaryPassword } from "../utils/generatePassword";
 import { COMMON_SPORTS } from "@/frontend/utils/sport";
 
 const SPORTS_LIST_ID = "player-sport-options";
+const MAX_SPORTS = 5;
+
+/** Typed sport names without blanks. */
+const cleanSports = (sports) => sports.map((s) => s.trim()).filter(Boolean);
 
 function toFormValues(player) {
   return {
     name: player?.name ?? "",
     age: player?.age != null ? String(player.age) : "",
-    sport: player?.sport ?? "",
+    sports: player?.sports?.length ? [...player.sports] : [""],
     email: player?.account?.email ?? "",
     temporaryPassword: "",
     isActive: player?.isActive ?? true,
@@ -42,11 +46,13 @@ export default function PlayerForm({ mode, player, onSubmit, onCancel, submitLab
     setFieldErrors((current) => ({ ...current, [name]: undefined }));
   }
 
+  const setSport = (index, value) => setField("sports", values.sports.map((s, i) => (i === index ? value : s)));
+
   function buildPayload() {
     const payload = {
       name: values.name.trim(),
       age: values.age === "" ? undefined : Number(values.age),
-      sport: values.sport.trim(),
+      sports: cleanSports(values.sports),
       email: values.email.trim(),
     };
     if (isCreate) return { ...payload, temporaryPassword: values.temporaryPassword };
@@ -56,7 +62,7 @@ export default function PlayerForm({ mode, player, onSubmit, onCancel, submitLab
     const changes = {};
     if (payload.name !== original.name) changes.name = payload.name;
     if (values.age !== original.age) changes.age = payload.age;
-    if (payload.sport !== original.sport) changes.sport = payload.sport;
+    if (payload.sports.join("|") !== original.sports.join("|")) changes.sports = payload.sports;
     if (player.account && payload.email !== original.email) changes.email = payload.email;
     if (values.isActive !== original.isActive) changes.isActive = values.isActive;
     return changes;
@@ -66,13 +72,14 @@ export default function PlayerForm({ mode, player, onSubmit, onCancel, submitLab
     event.preventDefault();
     setFormError(null);
 
-    const required = { name: "Name", age: "Age", sport: "Sport" };
+    const required = { name: "Name", age: "Age" };
     if (hasLogin) required.email = "Email";
     if (isCreate) required.temporaryPassword = "Temporary password";
     const missing = {};
     for (const [field, label] of Object.entries(required)) {
       if (String(values[field]).trim() === "") missing[field] = `${label} is required`;
     }
+    if (cleanSports(values.sports).length === 0) missing.sports = "Sport is required";
     if (Object.keys(missing).length > 0) {
       setFieldErrors(missing);
       return;
@@ -123,16 +130,37 @@ export default function PlayerForm({ mode, player, onSubmit, onCancel, submitLab
             error={fieldErrors.age}
             disabled={submitting}
           />
-          <div>
-            <Input
-              label="Sport"
-              list={SPORTS_LIST_ID}
-              placeholder="e.g. Cricket"
-              value={values.sport}
-              onChange={(e) => setField("sport", e.target.value)}
-              error={fieldErrors.sport}
-              disabled={submitting}
-            />
+          <div className="space-y-2">
+            {values.sports.map((value, index) => (
+              <div key={index} className="flex items-start gap-2">
+                <Input
+                  label={index === 0 ? "Sport" : `Sport ${index + 1}`}
+                  className="flex-1"
+                  list={SPORTS_LIST_ID}
+                  placeholder="e.g. Cricket"
+                  value={value}
+                  onChange={(e) => setSport(index, e.target.value)}
+                  error={index === 0 ? fieldErrors.sports : undefined}
+                  disabled={submitting}
+                />
+                {values.sports.length > 1 && (
+                  <Button
+                    variant="secondary"
+                    className="mt-6.5 h-11 sm:h-10"
+                    aria-label={`Remove sport ${index + 1}`}
+                    onClick={() => setField("sports", values.sports.filter((_, i) => i !== index))}
+                    disabled={submitting}
+                  >
+                    Remove
+                  </Button>
+                )}
+              </div>
+            ))}
+            {values.sports.length < MAX_SPORTS && (
+              <Button variant="secondary" onClick={() => setField("sports", [...values.sports, ""])} disabled={submitting}>
+                Add another sport
+              </Button>
+            )}
             <datalist id={SPORTS_LIST_ID}>
               {COMMON_SPORTS.map((sport) => (
                 <option key={sport} value={sport} />

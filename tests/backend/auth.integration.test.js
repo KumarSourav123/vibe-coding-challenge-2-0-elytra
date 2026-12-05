@@ -28,7 +28,7 @@ describe("authentication API", () => {
     await User.init();
 
     const passwordHash = await hashPassword(PASSWORD);
-    player = await Player.create({ name: "Riya", age: 15, sport: "Football" });
+    player = await Player.create({ name: "Riya", age: 15, sports: ["Football"] });
     await User.create([
       { name: "Coach Kim", email: "coach@academy.test", passwordHash, role: ROLES.COACH },
       { name: "Scout Lee", email: "scout@academy.test", passwordHash, role: ROLES.SCOUT },

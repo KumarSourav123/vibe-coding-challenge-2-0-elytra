@@ -9,7 +9,6 @@ import { LoadingBlock } from "@/frontend/components/ui/Spinner";
 import { useApiQuery } from "@/frontend/hooks/useApiQuery";
 import { getReadyPlayer } from "../api/readinessApi";
 import PerformanceDetail from "./PerformanceDetail";
-import ReadinessBadge from "./ReadinessBadge";
 
 const BACK = { backHref: "/scout", backLabel: "Ready players" };
 
@@ -44,7 +43,7 @@ export default function ScoutPlayerDetail({ playerId }) {
     );
   }
 
-  const { profile, readiness } = result.data;
+  const { profile } = result.data;
   return (
     <>
       <PageHeader
@@ -55,8 +54,7 @@ export default function ScoutPlayerDetail({ playerId }) {
             <span className="min-w-0">
               <span className="block truncate">{profile.name}</span>
               <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-normal tracking-normal text-slate-500">
-                {profile.sport} · {profile.age} years
-                <ReadinessBadge isReady={readiness.isReady} />
+                {profile.sports.join(", ")} · {profile.age} years
               </span>
             </span>
           </span>

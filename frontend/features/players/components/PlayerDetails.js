@@ -84,7 +84,7 @@ export default function PlayerDetails({ playerId }) {
             <span className="min-w-0">
               <span className="block truncate">{player.name}</span>
               <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-normal tracking-normal text-slate-500">
-                {player.sport} · {player.age} years
+                {player.sports.join(", ")} · {player.age} years
                 <PlayerStatusBadges player={player} />
               </span>
             </span>
@@ -129,7 +129,7 @@ export default function PlayerDetails({ playerId }) {
               <dl className="divide-y divide-slate-100">
                 <DetailRow label="Full name">{player.name}</DetailRow>
                 <DetailRow label="Age">{player.age}</DetailRow>
-                <DetailRow label="Sport">{player.sport}</DetailRow>
+                <DetailRow label="Sports">{player.sports.join(", ")}</DetailRow>
                 <DetailRow label="Status">{player.isActive ? "Active" : "Inactive"}</DetailRow>
                 <DetailRow label="Added">
                   {new Date(player.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" })}

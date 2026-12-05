@@ -39,7 +39,7 @@ export default function PlayerList() {
   const hasFilters = Boolean(debouncedSearch || sport || status !== "all");
 
   // Offer common sports plus any sport already used by a listed player.
-  const sportOptions = buildSportFilterOptions(players.map((p) => p.sport), sport);
+  const sportOptions = buildSportFilterOptions(players.flatMap((p) => p.sports), sport);
 
   function clearFilters() {
     setSearch("");
@@ -105,7 +105,7 @@ export default function PlayerList() {
               <MobileListItem key={player.id} href={`/coach/players/${player.id}`} leading={<Avatar name={player.name} size="sm" />}>
                     <p className="truncate font-medium text-slate-900">{player.name}</p>
                     <p className="truncate text-xs text-slate-500">
-                      {player.sport} · {player.age} yrs
+                      {player.sports.join(", ")} · {player.age} yrs
                     </p>
                     <div className="mt-1.5">
                       <PlayerStatusBadges player={player} />
@@ -142,7 +142,7 @@ export default function PlayerList() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-slate-700">{player.sport}</td>
+                    <td className="px-5 py-3.5 text-slate-700">{player.sports.join(", ")}</td>
                     <td className="px-5 py-3.5 text-slate-700 tabular-nums">{player.age}</td>
                     <td className="px-5 py-3.5">
                       <PlayerStatusBadges player={player} />

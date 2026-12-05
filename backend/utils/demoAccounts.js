@@ -11,6 +11,6 @@ export const DEMO_ACCOUNTS = [
     name: "Player Demo",
     email: "player@academy.test",
     role: ROLES.PLAYER,
-    player: { name: "Player Demo", age: 16, sport: "Cricket" },
+    player: { name: "Player Demo", age: 16, sports: ["Cricket"] },
   },
 ];

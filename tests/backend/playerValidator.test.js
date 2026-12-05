@@ -16,14 +16,14 @@ function fieldErrors(fn) {
   throw new Error("expected validation to fail");
 }
 
-const valid = { name: " Asha Rao ", age: 16, sport: " cricket ", email: " Asha@Academy.TEST ", temporaryPassword: "Welcome@123" };
+const valid = { name: " Asha Rao ", age: 16, sports: [" cricket ", "CRICKET", "football"], email: " Asha@Academy.TEST ", temporaryPassword: "Welcome@123" };
 
 describe("validateCreatePlayerInput", () => {
   it("normalises valid input", () => {
     expect(validateCreatePlayerInput(valid)).toEqual({
       name: "Asha Rao",
       age: 16,
-      sport: "Cricket",
+      sports: ["Cricket", "Football"],
       email: "asha@academy.test",
       temporaryPassword: "Welcome@123",
     });
@@ -34,7 +34,7 @@ describe("validateCreatePlayerInput", () => {
       "age",
       "email",
       "name",
-      "sport",
+      "sports",
       "temporaryPassword",
     ]);
   });
@@ -60,8 +60,8 @@ describe("validateCreatePlayerInput", () => {
 
 describe("validateUpdatePlayerInput", () => {
   it("returns only provided fields, normalised", () => {
-    expect(validateUpdatePlayerInput({ sport: "football", isActive: false, role: "COACH" })).toEqual({
-      sport: "Football",
+    expect(validateUpdatePlayerInput({ sports: ["football"], isActive: false, role: "COACH" })).toEqual({
+      sports: ["Football"],
       isActive: false,
     });
   });

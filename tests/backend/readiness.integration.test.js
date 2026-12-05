@@ -32,6 +32,8 @@ describe("readiness API (real records)", () => {
 
   const get = (route, path, who, params) => route(makeRequest(path, { cookie: who }), params);
   const json = async (res) => (await res.json()).data;
+  /** The first (here: only) sport block of a performance detail. */
+  const first = (data) => data.sports[0];
 
   beforeAll(async () => {
     mongo = await startTestDatabase("sports-academy-readiness-test");
@@ -43,7 +45,7 @@ describe("readiness API (real records)", () => {
       ["ina", "Ina Inactive", { isActive: false }],
       ["nova", "Nova New", {}],
     ]) {
-      p[key] = await Player.create({ name, age: 17, sport: "Cricket", ...extra });
+      p[key] = await Player.create({ name, age: 17, sports: ["Cricket"], ...extra });
     }
 
     const day = (n) => parseDateOnly(`2026-11-0${n}`);
@@ -129,12 +131,12 @@ describe("readiness API (real records)", () => {
       const res = await get(performanceRoute, `/api/players/${id(p.leo)}/performance`, cookie.coach, ctx(id(p.leo)));
       const data = await json(res);
       expect(data.profile.name).toBe("Leo Low");
-      expect(data.attendance.map((a) => [a.date, a.status])).toEqual([
+      expect(first(data).attendance.map((a) => [a.date, a.status])).toEqual([
         ["2026-11-03", "ABSENT"],
         ["2026-11-02", "PRESENT"],
         ["2026-11-01", "PRESENT"],
       ]);
-      expect(data.matches.map((m) => [m.opponent, m.score])).toEqual([
+      expect(first(data).matches.map((m) => [m.opponent, m.score])).toEqual([
         ["Town XI", 40],
         ["City XI", 20],
       ]);
@@ -157,7 +159,7 @@ describe("readiness API (real records)", () => {
     it("gets detail for a Ready player, but 404 for non-Ready or inactive players", async () => {
       const ok = await get(scoutPlayerRoute, "/", cookie.scout, ctx(id(p.rhea)));
       expect(ok.status).toBe(200);
-      expect((await json(ok)).readiness.isReady).toBe(true);
+      expect(first(await json(ok)).readiness.isReady).toBe(true);
 
       for (const player of [p.leo, p.omar, p.nova, p.ina]) {
         const res = await get(scoutPlayerRoute, "/", cookie.scout, ctx(id(player)));
@@ -181,16 +183,16 @@ describe("readiness API (real records)", () => {
     it("sees only their own profile, attendance, matches and readiness", async () => {
       const data = await json(await get(playerDashboardRoute, "/api/player/dashboard", cookie.rhea));
       expect(data.profile).toMatchObject({ id: id(p.rhea), name: "Rhea Ready" });
-      expect(data.readiness).toMatchObject({ isReady: true, attendancePercent: 75, matchesPlayed: 2 });
-      expect(data.attendance).toHaveLength(4); // closed sessions only
-      expect(data.matches.map((m) => m.score)).toEqual([30, 10]);
+      expect(first(data).readiness).toMatchObject({ isReady: true, attendancePercent: 75, matchesPlayed: 2 });
+      expect(first(data).attendance).toHaveLength(4); // closed sessions only
+      expect(first(data).matches.map((m) => m.score)).toEqual([30, 10]);
       expect(JSON.stringify(data)).not.toMatch(/Leo Low|Omar One|Ina Inactive/);
     });
 
     it("another player gets their own data from the same URL", async () => {
       const data = await json(await get(playerDashboardRoute, "/api/player/dashboard", cookie.leo));
       expect(data.profile.name).toBe("Leo Low");
-      expect(data.readiness.isReady).toBe(false);
+      expect(first(data).readiness.isReady).toBe(false);
     });
 
     it("ignores any player id supplied by the client", async () => {

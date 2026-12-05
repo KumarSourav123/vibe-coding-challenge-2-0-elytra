@@ -40,11 +40,11 @@ describe("sessions API", () => {
     scout = (await loginAs("scout@academy.test", PASSWORD)).cookie;
 
     // Compulsory test 1 setup: three cricket players.
-    cricket.arjun = await Player.create({ name: "Arjun Mehta", age: 16, sport: "Cricket" });
-    cricket.bela = await Player.create({ name: "Bela Singh", age: 17, sport: "Cricket" });
-    cricket.chen = await Player.create({ name: "Chen Li", age: 15, sport: "Cricket" });
-    cricket.retired = await Player.create({ name: "Rita Retired", age: 20, sport: "Cricket", isActive: false });
-    cricket.footballer = await Player.create({ name: "Fiona Football", age: 16, sport: "Football" });
+    cricket.arjun = await Player.create({ name: "Arjun Mehta", age: 16, sports: ["Cricket"] });
+    cricket.bela = await Player.create({ name: "Bela Singh", age: 17, sports: ["Cricket"] });
+    cricket.chen = await Player.create({ name: "Chen Li", age: 15, sports: ["Cricket"] });
+    cricket.retired = await Player.create({ name: "Rita Retired", age: 20, sports: ["Cricket"], isActive: false });
+    cricket.footballer = await Player.create({ name: "Fiona Football", age: 16, sports: ["Football"] });
 
     const playerUser = await createUser({ 
       name: "Arjun Mehta",
@@ -226,11 +226,11 @@ describe("sessions API", () => {
 
     it("freezes the roster at close: later players don't appear and the summary is unchanged", async () => {
       const session = await newSession("Hockey");
-      const hana = await Player.create({ name: "Hana Hockey", age: 16, sport: "Hockey" });
+      const hana = await Player.create({ name: "Hana Hockey", age: 16, sports: ["Hockey"] });
       await mark(session.id, [{ playerId: id(hana), status: "ABSENT" }]);
       await close(session.id);
 
-      await Player.create({ name: "Late Joiner", age: 16, sport: "Hockey" });
+      await Player.create({ name: "Late Joiner", age: 16, sports: ["Hockey"] });
       const detail = (await (await get(session.id)).json()).data.session;
       expect(detail.roster.map((r) => r.player.name)).toEqual(["Hana Hockey"]);
       expect(detail.summary).toEqual({ eligible: 1, marked: 1, present: 0, absent: 1, unmarked: 0 });
@@ -238,7 +238,7 @@ describe("sessions API", () => {
 
     it("keeps the record of a player who became ineligible while the session was open", async () => {
       const session = await newSession("Tennis");
-      const tom = await Player.create({ name: "Tom Tennis", age: 16, sport: "Tennis" });
+      const tom = await Player.create({ name: "Tom Tennis", age: 16, sports: ["Tennis"] });
       await mark(session.id, [{ playerId: id(tom), status: "PRESENT" }]);
       await Player.updateOne({ _id: tom._id }, { isActive: false });
 

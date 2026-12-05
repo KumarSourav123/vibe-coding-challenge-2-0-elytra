@@ -18,9 +18,9 @@ const sessionClosed = () =>
     { code: "SESSION_CLOSED", message: "This session is closed and can no longer be changed" },
   ]);
 
-/** Active players whose sport matches - the session's eligible roster (Q1). */
+/** Active players who play this sport - the session's eligible roster (Q1). */
 export function findEligiblePlayers(sport) {
-  return Player.find({ sport, isActive: true }).sort({ name: 1, _id: 1 });
+  return Player.find({ sports: sport, isActive: true }).sort({ name: 1, _id: 1 });
 }
 
 const findSessionOrThrow = (id) => findByIdOrThrow(Session, id, "Session");
@@ -127,8 +127,10 @@ export async function listSessions({ status, sport }) {
   const openSports = [...new Set(sessions.filter((s) => s.status === SESSION_STATUS.OPEN).map((s) => s.sport))];
   const eligibleBySport = new Map(openSports.map((s) => [s, new Set()]));
   if (openSports.length) {
-    const players = await Player.find({ sport: { $in: openSports }, isActive: true }).select("_id sport");
-    for (const p of players) eligibleBySport.get(p.sport).add(String(p._id));
+    const players = await Player.find({ sports: { $in: openSports }, isActive: true }).select("_id sports");
+    for (const p of players) {
+      for (const s of p.sports) eligibleBySport.get(s)?.add(String(p._id));
+    }
   }
 
   return sessions.map((s) => toSessionDTO(s, eligibleBySport.get(s.sport) ?? new Set()));
@@ -156,7 +158,7 @@ export async function markAttendance(id, records) {
     let reason = null;
     if (!player) reason = "Player not found";
     else if (!player.isActive) reason = `${player.name} is inactive`;
-    else if (player.sport !== session.sport) reason = `${player.name} plays ${player.sport}, not ${session.sport}`;
+    else if (!player.sports.includes(session.sport)) reason = `${player.name} plays ${player.sports.join(", ")}, not ${session.sport}`;
     if (reason) errors.push({ field: `records.${index}.playerId`, code: "NOT_ELIGIBLE", playerId, message: reason });
   });
   if (errors.length) throw new AppError("Some players are not eligible for this session", 400, errors);

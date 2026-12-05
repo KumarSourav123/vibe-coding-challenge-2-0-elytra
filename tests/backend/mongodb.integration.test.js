@@ -43,7 +43,7 @@ describe("MongoDB integration", () => {
   });
 
   it("persists and reads back all four models", async () => {
-    const player = await Player.create({ name: "Asha", age: 17, sport: "Cricket" });
+    const player = await Player.create({ name: "Asha", age: 17, sports: ["Cricket"] });
     await User.create({
       name: "Asha",
       email: "asha@example.com",

@@ -13,6 +13,7 @@ Start with the document that matches what you want to do.
 | Work on the screens (components, pages, styling) | [FRONTEND.md](FRONTEND.md) |
 | See what was built, and when | [FEATURE_TRACKER.md](FEATURE_TRACKER.md) and [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) |
 | Know how the two-person team worked | [TEAM_DEVELOPMENT_GUIDE.md](TEAM_DEVELOPMENT_GUIDE.md) |
+| See the Round 2 trial squad rules and decisions | [SQUAD_DECISIONS.md](SQUAD_DECISIONS.md) |
 | Reuse the AI prompts used during development | [AI_PROMPT_TEMPLATES.md](AI_PROMPT_TEMPLATES.md) |
 
 **Words used in these docs**

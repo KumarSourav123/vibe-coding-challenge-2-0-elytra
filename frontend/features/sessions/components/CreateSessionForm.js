@@ -26,9 +26,9 @@ export default function CreateSessionForm() {
   // Active players, to suggest sports in use and preview who will be on the roster.
   const { result: playersResult } = useApiQuery("session-form-players", () => listPlayers({ status: "active" }));
   const activePlayers = playersResult?.ok ? playersResult.data.players : null;
-  const sportsInUse = activePlayers ? [...new Set(activePlayers.map((p) => p.sport))] : [];
+  const sportsInUse = activePlayers ? [...new Set(activePlayers.flatMap((p) => p.sports))] : [];
   const normalized = normalizeSport(values.sport);
-  const eligibleCount = activePlayers && normalized ? activePlayers.filter((p) => p.sport === normalized).length : null;
+  const eligibleCount = activePlayers && normalized ? activePlayers.filter((p) => p.sports.includes(normalized)).length : null;
 
   function setField(name, value) {
     setValues((current) => ({ ...current, [name]: value }));

@@ -63,9 +63,9 @@ describe("matches API", () => {
     scout = (await loginAs("scout@academy.test", PASSWORD)).cookie;
 
     // Compulsory tests 1-4 setup: three cricket players; two present, one absent; session closed.
-    p.arjun = await Player.create({ name: "Arjun Mehta", age: 16, sport: "Cricket" });
-    p.bela = await Player.create({ name: "Bela Singh", age: 17, sport: "Cricket" });
-    p.chen = await Player.create({ name: "Chen Li", age: 15, sport: "Cricket" });
+    p.arjun = await Player.create({ name: "Arjun Mehta", age: 16, sports: ["Cricket"] });
+    p.bela = await Player.create({ name: "Bela Singh", age: 17, sports: ["Cricket"] });
+    p.chen = await Player.create({ name: "Chen Li", age: 15, sports: ["Cricket"] });
     await runSession({ marks: [[p.arjun, "PRESENT"], [p.bela, "PRESENT"], [p.chen, "ABSENT"]] });
 
     const user = await createUser({ 
@@ -123,7 +123,7 @@ describe("matches API", () => {
 
   describe("eligibility", () => {
     it("does not count players present only in an OPEN session", async () => {
-      const dara = await Player.create({ name: "Dara Open", age: 16, sport: "Cricket" });
+      const dara = await Player.create({ name: "Dara Open", age: 16, sports: ["Cricket"] });
       // Another cricket session on a different day, left open.
       await runSession({
         date: "2026-11-05",
@@ -147,11 +147,11 @@ describe("matches API", () => {
     });
 
     it("rejects players of a different sport and inactive players", async () => {
-      const fiona = await Player.create({ name: "Fiona Football", age: 16, sport: "Football" });
+      const fiona = await Player.create({ name: "Fiona Football", age: 16, sports: ["Football"] });
       const res = await createMatch(matchBody([[fiona, 10]]));
       expect((await res.json()).errors[0].message).toBe("Fiona Football plays Football, not Cricket");
 
-      const gone = await Player.create({ name: "Gita Gone", age: 16, sport: "Hockey" });
+      const gone = await Player.create({ name: "Gita Gone", age: 16, sports: ["Hockey"] });
       await runSession({ sport: "Hockey", marks: [[gone, "PRESENT"]] });
       await Player.updateOne({ _id: gone._id }, { isActive: false });
       const inactive = await createMatch(matchBody([[gone, 10]], { sport: "Hockey" }));
@@ -159,7 +159,7 @@ describe("matches API", () => {
     });
 
     it("counts a player present in any closed session that day (multiple sessions)", async () => {
-      const hari = await Player.create({ name: "Hari Twice", age: 16, sport: "Tennis" });
+      const hari = await Player.create({ name: "Hari Twice", age: 16, sports: ["Tennis"] });
       await runSession({ sport: "Tennis", marks: [[hari, "ABSENT"]] });
       await runSession({ sport: "Tennis", marks: [[hari, "PRESENT"]] });
       const res = await createMatch(matchBody([[hari, 6]], { sport: "tennis" }));

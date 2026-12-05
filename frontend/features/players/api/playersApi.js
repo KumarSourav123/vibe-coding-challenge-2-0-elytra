@@ -16,12 +16,12 @@ export function getPlayer(id) {
   return apiRequest(`${PLAYERS_ENDPOINT}/${encodeURIComponent(id)}`);
 }
 
-/** @param {{ name: string, age: number, sport: string, email: string, temporaryPassword: string }} input */
+/** @param {{ name: string, age: number, sports: string[], email: string, temporaryPassword: string }} input */
 export function createPlayer(input) {
   return apiRequest(PLAYERS_ENDPOINT, { method: "POST", body: input });
 }
 
-/** @param {Partial<{ name: string, age: number, sport: string, email: string, isActive: boolean }>} updates */
+/** @param {Partial<{ name: string, age: number, sports: string[], email: string, isActive: boolean }>} updates */
 export function updatePlayer(id, updates) {
   return apiRequest(`${PLAYERS_ENDPOINT}/${encodeURIComponent(id)}`, { method: "PATCH", body: updates });
 }

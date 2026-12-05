@@ -60,7 +60,7 @@ export async function POST(request) {
 
 ```text
 User      (Coach, Scout, Player logins)
-Player    (name, age, sport, active?)  ◄── a PLAYER User links to one Player
+Player    (name, age, sports[], active?)  ◄── a PLAYER User links to one Player
 Session   (date, sport, OPEN/CLOSED, attendance: [player, PRESENT/ABSENT])
 Match     (date, sport, opponent, participants: [player, score])
 ```

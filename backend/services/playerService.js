@@ -22,7 +22,7 @@ export function toPlayerDTO(player, user) {
     id: String(player._id),
     name: player.name,
     age: player.age,
-    sport: player.sport,
+    sports: [...player.sports],
     isActive: player.isActive,
     createdAt: player.createdAt,
     updatedAt: player.updatedAt,
@@ -38,12 +38,12 @@ const findPlayerOrThrow = (id) => findByIdOrThrow(Player, id, "Player");
  * Create the profile and its PLAYER login. If the login cannot be saved
  * (e.g. an email race), the profile is removed so no orphan is left behind.
  */
-export async function createPlayer({ name, age, sport, email, temporaryPassword }, coach) {
+export async function createPlayer({ name, age, sports, email, temporaryPassword }, coach) {
   await connectToDatabase();
   if (await User.exists({ email })) throw duplicateEmail();
 
   const passwordHash = await hashPassword(temporaryPassword);
-  const player = await Player.create({ name, age, sport, createdBy: coach._id });
+  const player = await Player.create({ name, age, sports, createdBy: coach._id });
 
   try {
     const user = await User.create({
@@ -69,7 +69,7 @@ export async function listPlayers({ sport, status, search }) {
   await connectToDatabase();
 
   const query = {};
-  if (sport) query.sport = sport;
+  if (sport) query.sports = sport;
   if (status !== "all") query.isActive = status === "active";
 
   if (search) {
@@ -112,7 +112,7 @@ export async function updatePlayer(id, updates) {
     if (user.isModified()) await user.save();
   }
 
-  for (const field of ["name", "age", "sport", "isActive"]) {
+  for (const field of ["name", "age", "sports", "isActive"]) {
     if (updates[field] !== undefined) player[field] = updates[field];
   }
   await player.save();

@@ -5,6 +5,7 @@ import StatCard from "@/frontend/components/ui/StatCard";
 import { cn } from "@/frontend/utils/cn";
 import { formatDayLabel } from "@/frontend/utils/date";
 import { formatScore, readinessGaps } from "../utils/readinessText";
+import ReadinessBadge from "./ReadinessBadge";
 import { ReadinessMeters } from "./ReadinessMeter";
 
 /** Ready / Not ready verdict with the reasons and the two meters. */
@@ -59,15 +60,16 @@ function HistoryList({ title, description, emptyText, rows }) {
   );
 }
 
-/**
- * Full performance view shared by the player dashboard, the coach player page
- * and the scout detail page. `detail` is the "player performance detail" shape.
- */
-export default function PerformanceDetail({ detail }) {
-  const { readiness, performance, attendance, matches } = detail;
+/** Stats, readiness and history of one sport. */
+function SportPerformance({ entry }) {
+  const { sport, readiness, performance, attendance, matches } = entry;
 
   return (
-    <div className="space-y-6">
+    <section aria-label={`${sport} performance`} className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="text-lg font-semibold text-slate-900">{sport}</h2>
+        <ReadinessBadge isReady={readiness.isReady} />
+      </div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
           label="Attendance"
@@ -113,6 +115,20 @@ export default function PerformanceDetail({ detail }) {
           />
         </div>
       </div>
+    </section>
+  );
+}
+
+/**
+ * Full performance view shared by the player dashboard, the coach player page
+ * and the scout detail page: one block per sport in `detail.sports`.
+ */
+export default function PerformanceDetail({ detail }) {
+  return (
+    <div className="space-y-10">
+      {detail.sports.map((entry) => (
+        <SportPerformance key={entry.sport} entry={entry} />
+      ))}
     </div>
   );
 }

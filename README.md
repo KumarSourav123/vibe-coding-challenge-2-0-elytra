@@ -42,6 +42,19 @@
 
 ---
 
+## Coming in Round 2: trial squads (planned, not built yet)
+
+The coach will pick a squad of up to 5 **Ready** players for one sport and date. Our main decisions:
+
+- Ranked by average score in that sport; ties go to more matches, then higher attendance, then lower player ID.
+- One squad per player per date, even across sports. Drafts count.
+- Scouts and players can see drafts, labelled **DRAFT**. A locked squad can never change.
+- A scout never sees a player who isn't Ready.
+
+All rules and decisions: [docs/SQUAD_DECISIONS.md](docs/SQUAD_DECISIONS.md).
+
+---
+
 ## Kept simple or visible for evaluation
 
 These are on purpose, to make judging easy:

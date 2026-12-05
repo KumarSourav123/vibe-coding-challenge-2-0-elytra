@@ -20,7 +20,7 @@ describe("normalizeSport", () => {
 
   it("is applied by the Player, Session and Match models", () => {
     const date = new Date("2026-11-02");
-    expect(new Player({ name: "Ann", age: 15, sport: "table tennis" }).sport).toBe("Table Tennis");
+    expect([...new Player({ name: "Ann", age: 15, sports: ["table tennis", "Table  Tennis"] }).sports]).toEqual(["Table Tennis"]);
     expect(new Session({ date, sport: " cricket" }).sport).toBe("Cricket");
     expect(new Match({ date, sport: "FOOTBALL", opponent: "X" }).sport).toBe("Football");
   });

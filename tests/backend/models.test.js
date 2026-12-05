@@ -43,18 +43,18 @@ describe("User model", () => {
 describe("Player model", () => {
   it("requires name, age and sport", async () => {
     const err = await validationError(new Player({}));
-    expect(Object.keys(err.errors).sort()).toEqual(["age", "name", "sport"]);
+    expect(Object.keys(err.errors).sort()).toEqual(["age", "name", "sports"]);
   });
 
   it("rejects non-integer or out-of-range age", async () => {
-    const fractional = await validationError(new Player({ name: "Ann", age: 12.5, sport: "Cricket" }));
+    const fractional = await validationError(new Player({ name: "Ann", age: 12.5, sports: ["Cricket"] }));
     expect(fractional.errors.age).toBeDefined();
-    const tooYoung = await validationError(new Player({ name: "Ann", age: 2, sport: "Cricket" }));
+    const tooYoung = await validationError(new Player({ name: "Ann", age: 2, sports: ["Cricket"] }));
     expect(tooYoung.errors.age).toBeDefined();
   });
 
   it("accepts a valid player", async () => {
-    expect(await validationError(new Player({ name: "Ann", age: 16, sport: " Cricket " }))).toBeUndefined();
+    expect(await validationError(new Player({ name: "Ann", age: 16, sports: [" Cricket "] }))).toBeUndefined();
   });
 });
 

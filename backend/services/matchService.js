@@ -39,7 +39,7 @@ export async function getEligiblePlayers({ date, sport }) {
   await connectToDatabase();
   const day = await getAttendanceForDay(date, sport);
   const players = day.present.size
-    ? await Player.find({ _id: { $in: [...day.present] }, isActive: true, sport }).sort({ name: 1, _id: 1 })
+    ? await Player.find({ _id: { $in: [...day.present] }, isActive: true, sports: sport }).sort({ name: 1, _id: 1 })
     : [];
 
   return {
@@ -66,7 +66,7 @@ async function assertParticipantsEligible(participants, { date, sport }) {
     let reason = null;
     if (!player) reason = "Player not found";
     else if (!player.isActive) reason = `${player.name} is inactive`;
-    else if (player.sport !== sport) reason = `${player.name} plays ${player.sport}, not ${sport}`;
+    else if (!player.sports.includes(sport)) reason = `${player.name} plays ${player.sports.join(", ")}, not ${sport}`;
     else if (!day.present.has(playerId)) {
       reason = day.absent.has(playerId)
         ? `${player.name} was absent on ${dateLabel}`

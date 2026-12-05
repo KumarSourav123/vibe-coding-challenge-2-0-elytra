@@ -7,7 +7,6 @@ import { LoadingBlock } from "@/frontend/components/ui/Spinner";
 import { useApiQuery } from "@/frontend/hooks/useApiQuery";
 import { getPlayerDashboard } from "../api/readinessApi";
 import PerformanceDetail from "./PerformanceDetail";
-import ReadinessBadge from "./ReadinessBadge";
 
 /** The signed-in player's own records. The server picks the player from the session. */
 export default function PlayerDashboard() {
@@ -37,15 +36,14 @@ export default function PlayerDashboard() {
     );
   }
 
-  const { profile, readiness } = result.data;
+  const { profile } = result.data;
   const firstName = profile.name.split(/\s+/)[0];
 
   return (
     <>
       <PageHeader
         title={`Welcome back, ${firstName}`}
-        description={`${profile.sport} · ${profile.age} years · Only you and your coaches can see these records.`}
-        meta={<ReadinessBadge isReady={readiness.isReady} />}
+        description={`${profile.sports.join(", ")} · ${profile.age} years · Only you and your coaches can see these records.`}
       />
       <PerformanceDetail detail={result.data} />
     </>

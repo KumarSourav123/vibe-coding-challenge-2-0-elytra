@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Button from "@/frontend/components/ui/Button";
 import Icon from "@/frontend/components/ui/Icon";
+import { APP_NAME } from "@/frontend/utils/config";
 import { tourGroupFor } from "../data/tourSteps";
 import {
   markTourGroupSeen,

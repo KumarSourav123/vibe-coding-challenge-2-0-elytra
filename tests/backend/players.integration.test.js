@@ -30,7 +30,7 @@ describe("players API", () => {
   const newPlayer = (overrides = {}) => ({
     name: "Player One",
     age: 16,
-    sport: "Cricket",
+    sports: ["Cricket"],
     email: `p${Math.random().toString(36).slice(2, 10)}@academy.test`,
     temporaryPassword: "Welcome@123",
     ...overrides,
@@ -62,7 +62,7 @@ describe("players API", () => {
     });
 
     it("returns the contract shape, normalises sport and never returns the password", async () => {
-      const res = await create(newPlayer({ name: "Asha Rao", sport: " table  TENNIS ", email: "Asha@Academy.test" }));
+      const res = await create(newPlayer({ name: "Asha Rao", sports: [" table  TENNIS "], email: "Asha@Academy.test" }));
       const text = await res.clone().text();
       const body = await res.json();
       expect(body).toMatchObject({
@@ -72,7 +72,7 @@ describe("players API", () => {
           player: {
             name: "Asha Rao",
             age: 16,
-            sport: "Table Tennis",
+            sports: ["Table Tennis"],
             isActive: true,
             account: { email: "asha@academy.test", mustChangePassword: true },
           },
@@ -96,10 +96,10 @@ describe("players API", () => {
     });
 
     it("returns 400 with field errors for invalid data", async () => {
-      const res = await create({ name: "X", age: 3, sport: "", email: "bad", temporaryPassword: "short" });
+      const res = await create({ name: "X", age: 3, sports: [], email: "bad", temporaryPassword: "short" });
       expect(res.status).toBe(400);
       const fields = (await res.json()).errors.map((e) => e.field).sort();
-      expect(fields).toEqual(["age", "email", "name", "sport", "temporaryPassword"]);
+      expect(fields).toEqual(["age", "email", "name", "sports", "temporaryPassword"]);
     });
 
     it("is coach-only: 401 anonymous, 403 scout", async () => {
@@ -125,8 +125,8 @@ describe("players API", () => {
 
   describe("GET /api/players", () => {
     beforeAll(async () => {
-      await create(newPlayer({ name: "Zara Football", sport: "football", email: "zara@academy.test" }));
-      const res = await create(newPlayer({ name: "Yusuf Retired", sport: "Football", email: "yusuf@academy.test" }));
+      await create(newPlayer({ name: "Zara Football", sports: ["football"], email: "zara@academy.test" }));
+      const res = await create(newPlayer({ name: "Yusuf Retired", sports: ["Football"], email: "yusuf@academy.test" }));
       const { player } = (await res.json()).data;
       await patch(player.id, { isActive: false });
     });
@@ -203,10 +203,10 @@ describe("players API", () => {
   describe("PATCH /api/players/:id", () => {
     it("updates profile fields and syncs name and email to the login", async () => {
       const { player } = (await (await create(newPlayer({ name: "Old Name", email: "old@academy.test" }))).json()).data;
-      const res = await patch(player.id, { name: "New Name", age: 18, sport: "hockey", email: "NEW@academy.test" });
+      const res = await patch(player.id, { name: "New Name", age: 18, sports: ["hockey"], email: "NEW@academy.test" });
       expect(res.status).toBe(200);
       const updated = (await res.json()).data.player;
-      expect(updated).toMatchObject({ name: "New Name", age: 18, sport: "Hockey", account: { email: "new@academy.test" } });
+      expect(updated).toMatchObject({ name: "New Name", age: 18, sports: ["Hockey"], account: { email: "new@academy.test" } });
 
       const user = await User.findById(updated.account.userId);
       expect(user.name).toBe("New Name");
@@ -273,7 +273,7 @@ describe("players API", () => {
     });
 
     it("returns 409 NO_LOGIN_ACCOUNT for a profile without a login", async () => {
-      const orphan = await Player.create({ name: "No Login", age: 20, sport: "Cricket" });
+      const orphan = await Player.create({ name: "No Login", age: 20, sports: ["Cricket"] });
       const res = await reset(String(orphan._id), { temporaryPassword: "Reset@5678" });
       expect(res.status).toBe(409);
       expect((await res.json()).errors[0].code).toBe("NO_LOGIN_ACCOUNT");

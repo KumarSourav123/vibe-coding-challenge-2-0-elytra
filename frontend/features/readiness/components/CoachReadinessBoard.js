@@ -40,12 +40,12 @@ export default function CoachReadinessBoard() {
   const summary = result?.ok ? result.data.summary : null;
   const term = search.trim().toLowerCase();
   const rows = result?.ok ? result.data.players.filter((row) => row.player.name.toLowerCase().includes(term)) : [];
-  const sportOptions = buildSportFilterOptions(rows.map((r) => r.player.sport), sport);
+  const sportOptions = buildSportFilterOptions(rows.map((r) => r.sport), sport);
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <StatCard label="Players" icon="users" value={summary ? summary.players : null} />
+        <StatCard label="Entries" icon="users" value={summary ? summary.players : null} hint="One per player per sport" />
         <StatCard label="Ready" icon="checkCircle" value={summary ? summary.ready : null} hint="Visible to scouts (if active)" />
         <StatCard label="Not ready" icon="clock" value={summary ? summary.notReady : null} />
       </div>
@@ -79,13 +79,13 @@ export default function CoachReadinessBoard() {
           <>
             {/* Phones: one tappable card per player. Tablets and up: the full table. */}
             <MobileList>
-              {rows.map(({ player, readiness: r }) => (
-                <MobileListItem key={player.id} href={`/coach/players/${player.id}`} align="start" leading={<Avatar name={player.name} size="sm" />} chevron={false}>
+              {rows.map(({ player, sport: rowSport, readiness: r }) => (
+                <MobileListItem key={`${player.id}-${rowSport}`} href={`/coach/players/${player.id}`} align="start" leading={<Avatar name={player.name} size="sm" />} chevron={false}>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate font-medium text-slate-900">{player.name}</p>
                           <p className="text-xs text-slate-500">
-                            {player.sport}
+                            {rowSport}
                             {!player.isActive && " · inactive"}
                           </p>
                         </div>
@@ -119,8 +119,8 @@ export default function CoachReadinessBoard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {rows.map(({ player, readiness: r }) => (
-                    <tr key={player.id} className="relative transition-colors hover:bg-slate-50/70">
+                  {rows.map(({ player, sport: rowSport, readiness: r }) => (
+                    <tr key={`${player.id}-${rowSport}`} className="relative transition-colors hover:bg-slate-50/70">
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           <Avatar name={player.name} size="sm" />
@@ -132,7 +132,7 @@ export default function CoachReadinessBoard() {
                               {player.name}
                             </Link>
                             <p className="text-xs text-slate-500">
-                              {player.sport}
+                              {rowSport}
                               {!player.isActive && " · inactive"}
                             </p>
                           </div>
@@ -170,7 +170,7 @@ export default function CoachReadinessBoard() {
               </table>
             </div>
             <TableFooter loading={loading}>
-              {rows.length} player{rows.length === 1 ? "" : "s"} · Ready = attendance ≥ 75% and ≥ 2 matches
+              {rows.length} {rows.length === 1 ? "entry" : "entries"} · Ready = attendance ≥ 75% and ≥ 2 matches
             </TableFooter>
           </>
         )}

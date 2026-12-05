@@ -353,10 +353,10 @@ Returned when there is no cookie, the token is tampered with or expired, the use
 | Item | Value |
 | --- | --- |
 | Purpose | Create a player profile **and** its login account in one step |
-| Request body | `{ "name": "Asha Rao", "age": 16, "sport": "cricket", "email": "asha@academy.test", "temporaryPassword": "Welcome@123" }` |
+| Request body | `{ "name": "Asha Rao", "age": 16, "sports": ["cricket", "football"], "email": "asha@academy.test", "temporaryPassword": "Welcome@123" }` |
 | Authentication | Required |
 | Required role | COACH |
-| Validation | `name` 2–100 chars. `age` integer 5–60 (a JSON number). `sport` 1–50 chars (normalized). `email` valid and unique across all users. `temporaryPassword` 8–128 chars |
+| Validation | `name` 2–100 chars. `age` integer 5–60 (a JSON number). `sports` a list of 1–5 names, each 1–50 chars (normalized, repeats merged). `email` valid and unique across all users. `temporaryPassword` 8–128 chars |
 | Effect | Creates a `Player` (with `createdBy` set to the coach) and a PLAYER `User` with `mustChangePassword: true`. If the user can't be created, the player is removed (no orphans) |
 | Backend owner | Backend (`app/api/players/route.js`, `backend/services/playerService.js`, `backend/validators/playerValidator.js`) |
 | Frontend consumer | `playersApi.createPlayer()` → `CreatePlayer` on `/coach/players/new` |
@@ -369,7 +369,7 @@ Returned when there is no cookie, the token is tampered with or expired, the use
   "message": "Player created",
   "data": {
     "player": {
-      "id": "…", "name": "Asha Rao", "age": 16, "sport": "Cricket", "isActive": true,
+      "id": "…", "name": "Asha Rao", "age": 16, "sports": ["Cricket", "Football"], "isActive": true,
       "createdAt": "…", "updatedAt": "…",
       "account": { "userId": "…", "email": "asha@academy.test", "mustChangePassword": true }
     }
@@ -394,7 +394,7 @@ The temporary password is never returned. The Coach already knows it and shares 
 | Item | Value |
 | --- | --- |
 | Purpose | List all players (one academy: every Coach sees every player) |
-| Query params | `sport` (normalized exact match), `status` = `active` · `inactive` · `all` (default `all`), `search` (case-insensitive substring of name or email, ≤ 100 chars) |
+| Query params | `sport` (normalized; matches any of the player's sports), `status` = `active` · `inactive` · `all` (default `all`), `search` (case-insensitive substring of name or email, ≤ 100 chars) |
 | Authentication | Required |
 | Required role | COACH |
 | Validation | Unknown `status` → 400 |
@@ -424,7 +424,7 @@ The temporary password is never returned. The Coach already knows it and shares 
 | Item | Value |
 | --- | --- |
 | Purpose | Update a player |
-| Request body | Any subset of `{ "name", "age", "sport", "email", "isActive" }`. At least one is required; other fields are ignored |
+| Request body | Any subset of `{ "name", "age", "sports", "email", "isActive" }`. At least one is required; other fields are ignored |
 | Authentication | Required |
 | Required role | COACH |
 | Validation | Same rules as create. `isActive` boolean. `email` unique |
@@ -463,7 +463,7 @@ The temporary password is never returned. The Coach already knows it and shares 
 
 ### Practice sessions (Phase 4) – shared rules
 
-- **Eligible player** (Q1): `isActive: true` **and** `sport` equal to the session's (normalized) sport. Eligibility is checked when attendance is marked and when the session is closed.
+- **Eligible player** (Q1): `isActive: true` **and** the session's (normalized) sport is in the player's `sports`. Eligibility is checked when attendance is marked and when the session is closed.
 - **Lifecycle:** `OPEN` → (mark attendance, any number of times) → `CLOSED`. Closing is irreversible. **A closed session can never be modified** (409 `SESSION_CLOSED`).
 - **Close requires complete attendance:** every currently eligible player must have a PRESENT or ABSENT record, otherwise 409 `ATTENDANCE_INCOMPLETE`. A session with no eligible players can be closed.
 - **One record per player per session:** marking a player again while the session is open **replaces** their status. It never creates a duplicate.
@@ -712,7 +712,7 @@ The temporary password is never returned. The Coach already knows it and shares 
 
 ### Readiness (Phase 6) – shared rules
 
-Readiness is **calculated on every request from the database**. It is never stored and never hardcoded (core rules #9–10).
+Readiness is **calculated on every request from the database**. It is never stored and never hardcoded (core rules #9–10). Since Round 2 it is worked out **separately for each sport**: only that sport's sessions and matches count.
 
 | Value | Definition |
 | --- | --- |
@@ -737,15 +737,21 @@ Readiness is **calculated on every request from the database**. It is never stor
 
 ```json
 {
-  "profile": { "id": "…", "name": "Arjun Mehta", "age": 16, "sport": "Cricket", "isActive": true },
-  "readiness": { … }, "performance": { … },
-  "attendance": [ { "sessionId": "…", "date": "2026-11-02", "sport": "Cricket", "status": "PRESENT" } ],
-  "matches": [ { "matchId": "…", "date": "2026-11-02", "sport": "Cricket", "opponent": "City XI", "score": 55 } ]
+  "profile": { "id": "…", "name": "Arjun Mehta", "age": 16, "sports": ["Cricket"], "isActive": true },
+  "sports": [
+    {
+      "sport": "Cricket", "readiness": { … }, "performance": { … },
+      "attendance": [ { "sessionId": "…", "date": "2026-11-02", "sport": "Cricket", "status": "PRESENT" } ],
+      "matches": [ { "matchId": "…", "date": "2026-11-02", "sport": "Cricket", "opponent": "City XI", "score": 55 } ]
+    }
+  ]
 }
 ```
 
 - `attendance` lists closed sessions only, newest first. `matches` is newest first.
-- **Readiness row** (list endpoints): `{ "player": { id, name, age, sport, isActive }, "readiness": {…}, "performance": {…} }`, sorted by name.
+- `sports` has one block per sport the player currently plays.
+- **Readiness row** (list endpoints): `{ "player": { id, name, age, sports, isActive }, "sport": "Cricket", "readiness": {…}, "performance": {…} }`: **one row per player per sport**, sorted by name then sport.
+- **Scouts** only ever receive the sports in which the player is Ready (in rows, `player.sports`, `profile.sports` and `sports`).
 
 ---
 
@@ -758,7 +764,7 @@ Readiness is **calculated on every request from the database**. It is never stor
 | Authentication / role | Required / COACH |
 | Frontend consumer | `readinessApi.getCoachDashboard()` → `/coach/readiness`, coach overview |
 
-**200**: `{ "summary": { "players": 5, "ready": 2, "notReady": 3 }, "players": [Readiness row] }`. `summary` counts every player, before filters. **Errors:** 400 (bad `readiness`), 401, 403.
+**200**: `{ "summary": { "players": 5, "ready": 2, "notReady": 3 }, "players": [Readiness row] }`. `summary` counts every player-sport row, before filters. **Errors:** 400 (bad `readiness`), 401, 403.
 
 ---
 
@@ -797,7 +803,7 @@ Coach view of one player's performance and readiness. **200**: the player perfor
 
 ### 2.26 `GET /api/scout/players/:id` – `IMPLEMENTED` (Phase 6)
 
-Scout view of one Ready player (the player performance detail). A player who is not Ready or not active returns **404 `NOT_FOUND`**, exactly like an unknown id, so scouts can't learn that a non-Ready player exists. **Errors:** 400 `INVALID_ID`, 404, 401, 403. Role: SCOUT. Consumer: `/scout/players/:id`.
+Scout view of one Ready player (the player performance detail). A player who is inactive, or not Ready in any sport, returns **404 `NOT_FOUND`**, exactly like an unknown id, so scouts can't learn that a non-Ready player exists. **Errors:** 400 `INVALID_ID`, 404, 401, 403. Role: SCOUT. Consumer: `/scout/players/:id`.
 
 **Test scenarios for 2.22–2.26** (`tests/backend/readiness*.test.js`):
 - **Compulsory test 8:** attendance below 75% (2 of 3) → not Ready.
@@ -838,7 +844,70 @@ Scout view of one Ready player (the player performance detail). A player who is 
 
 ## 3. Proposed endpoints
 
-None. Every endpoint in the original plan is now `IMPLEMENTED`. New endpoints (for example, from the surprise requirement) start here as `DRAFT`.
+### Trial squads (Round 2) – `DRAFT`, not built yet
+
+Rules and decisions: [SQUAD_DECISIONS.md](SQUAD_DECISIONS.md). Same response envelope and session cookie as every other endpoint.
+
+| Method and path | Role | Purpose |
+| --- | --- | --- |
+| `POST /api/squads` | Coach | Generate a draft from `{ sport, date }` |
+| `GET /api/squads?sport=&date=` | Coach, Scout | View the squad, filtered by role |
+| `GET /api/squads/:id/candidates` | Coach | Players who can be added |
+| `PATCH /api/squads/:id/members` | Coach | Swap or remove a member |
+| `POST /api/squads/:id/lock` | Coach | Lock the draft |
+| `GET /api/player/squads` | Player | Own in/out status and average only |
+
+**Squad object** (returned as `data.squad`)
+
+```json
+{
+  "id": "6650…", "sport": "Cricket", "date": "2026-12-10", "status": "DRAFT", "isShort": false,
+  "members": [ { "playerId": "6650…", "name": "Asha Rao", "average": 90, "rank": 1 } ]
+}
+```
+
+- `status` is `DRAFT` or `LOCKED`. `isShort` is true with fewer than 5 members.
+- `average` is the average match score in that sport (1 decimal), or `null` for no score. `0` is a real score.
+- `members` is sorted by `rank`: average, then matches in the sport, then attendance %, then lower player ID.
+- Averages are live in a draft and a stored snapshot once locked.
+- **Coach only:** each member also has `isReady` (false → "No longer Ready").
+- **Scout:** members who aren't Ready are left out completely, and `rank` is renumbered. No `isReady`.
+
+**`POST /api/squads`**: body `{ "sport": "cricket", "date": "2026-12-10" }`. **201** `{ squad, skipped }`, where `skipped` is `[ { playerId, name, reason } ]` for players left out because they are already in another squad that date.
+
+**`GET /api/squads`**: `sport` and `date` are both required. **200** `{ squad }`.
+
+**`GET /api/squads/:id/candidates`**: **200** `{ candidates: [ { playerId, name, average } ] }`: Ready in the sport, not in this squad, not in another squad that date. Sorted like squad members.
+
+**`PATCH /api/squads/:id/members`**: body `{ "removePlayerId": "…", "addPlayerId": "…" }`. `addPlayerId` may be left out **only** to remove a member who is no longer Ready. **200** `{ squad }`.
+
+**`POST /api/squads/:id/lock`**: no body. **200** `{ squad }` with `status: "LOCKED"`.
+
+**`GET /api/player/squads`**: the player comes from the login, never from the request. **200**
+
+```json
+{ "squads": [ { "id": "6650…", "sport": "Cricket", "date": "2026-12-10", "status": "DRAFT", "selected": true, "average": 72.5 } ] }
+```
+
+Lists squads for the player's sports (and any squad that includes them), newest date first. No other player's data.
+
+**Errors**
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `INVALID_FIELD` / `INVALID_ID` / `INVALID_JSON` | Bad input |
+| 401 | `UNAUTHENTICATED` | Not logged in |
+| 403 | `FORBIDDEN` / `PASSWORD_CHANGE_REQUIRED` | Wrong role, or temporary password |
+| 404 | `NOT_FOUND` | No such squad; `removePlayerId` isn't a member |
+| 409 | `SQUAD_EXISTS` | A squad for that sport and date already exists |
+| 409 | `SQUAD_LOCKED` | Any change to a locked squad |
+| 409 | `PLAYER_ALREADY_SELECTED` | The added player is in a squad that date |
+| 409 | `SQUAD_NOT_READY` | Locking while a member is no longer Ready |
+| 409 | `CONFLICT` | The draft was changed by another request |
+| 422 | `NOT_ELIGIBLE` | The added player isn't Ready in that sport, or is already in this squad; removing a Ready member without a replacement |
+| 422 | `SQUAD_EMPTY` | Locking a squad with no members |
+
+**Safety:** unique indexes on `sport + date` and on `date + members.playerId` (ignoring empty squads) stop double selection even with simultaneous requests. Swap and lock update only while the status is still `DRAFT`, in one operation.
 
 ---
 
@@ -848,7 +917,7 @@ These must be confirmed (or changed by official requirements) before the phase t
 
 | # | Topic | Current assumption | Needed by |
 | --- | --- | --- | --- |
-| Q1 | Eligible player | **Decided (Phase 4):** `isActive: true` and `sport` equal to the session or match sport | ✅ |
+| Q1 | Eligible player | **Updated (Round 2):** `isActive: true` and the session or match sport is in the player's `sports` | ✅ |
 | Q2 | Sport matching | **Decided (Phase 3):** normalize on save (collapse spaces, Title Case), then match exactly. See §1.4 | ✅ |
 | Q3 | Same-day match | **Decided (2026-11-03):** a player may join a match only if a **CLOSED** session with the same calendar date and same sport has them marked PRESENT. Open sessions don't count, so attendance is final before match selection and records stay consistent | ✅ |
 | Q4 | Attendance % denominator | **Decided (Phase 6):** PRESENT count / CLOSED sessions in which the player has a record × 100. Open sessions are excluded. 0 completed sessions → 0%, not Ready | ✅ |

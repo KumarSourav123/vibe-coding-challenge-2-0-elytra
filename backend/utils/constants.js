@@ -19,6 +19,9 @@ export const ATTENDANCE_STATUS = Object.freeze({
   ABSENT: "ABSENT",
 });
 
+/** A player can play 1 to this many sports. */
+export const MAX_SPORTS_PER_PLAYER = 5;
+
 /** Readiness thresholds (core business rule #10). */
 export const READINESS_RULES = Object.freeze({
   MIN_ATTENDANCE_PERCENT: 75,

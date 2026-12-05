@@ -21,6 +21,8 @@ export default function CoachStats() {
   const playerList = players.result?.ok ? players.result.data.players : null;
   const sessionList = sessions.result?.ok ? sessions.result.data.sessions : null;
   const summary = readiness.result?.ok ? readiness.result.data.summary : null;
+  const rows = readiness.result?.ok ? readiness.result.data.players : [];
+  const readyPlayers = new Set(rows.filter((row) => row.readiness.isReady).map((row) => row.player.id)).size;
   const countSessions = (status) => sessionList.filter((s) => s.status === status).length;
 
   return (
@@ -34,8 +36,8 @@ export default function CoachStats() {
       <StatCard
         label="Ready players"
         icon="target"
-        value={summary ? summary.ready : null}
-        hint={summary ? `${summary.notReady} not ready yet` : undefined}
+        value={summary ? readyPlayers : null}
+        hint={summary ? "Ready in at least one sport" : undefined}
       />
       <StatCard
         label="Closed sessions"

@@ -13,3 +13,9 @@ export function normalizeSport(value) {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(" ");
 }
+
+/** Normalize a list of sport names, dropping blanks and repeats (order is kept). */
+export function normalizeSports(values) {
+  if (!Array.isArray(values)) return values;
+  return [...new Set(values.map(normalizeSport).filter(Boolean))];
+}
