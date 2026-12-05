@@ -1,6 +1,6 @@
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { POST as loginRoute } from "@/app/api/auth/login/route";
-import { Match, Player, Session, User } from "@/backend/models";
+import { Match, Player, Session, Squad, User } from "@/backend/models";
 import { hashPassword } from "@/backend/utils/password";
 import { connectToDatabase, disconnectFromDatabase } from "@/lib/mongodb";
 import { makeRequest, sessionCookieFrom } from "./requests";
@@ -10,7 +10,7 @@ export async function startTestDatabase(name) {
   const mongo = await MongoMemoryServer.create();
   process.env.MONGODB_URI = mongo.getUri(name);
   await connectToDatabase();
-  await Promise.all([User.init(), Player.init(), Session.init(), Match.init()]);
+  await Promise.all([User.init(), Player.init(), Session.init(), Match.init(), Squad.init()]);
   return mongo;
 }
 

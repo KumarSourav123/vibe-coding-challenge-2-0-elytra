@@ -844,7 +844,7 @@ Scout view of one Ready player (the player performance detail). A player who is 
 
 ## 3. Proposed endpoints
 
-### Trial squads (Round 2) – `DRAFT`, not built yet
+### Trial squads (Round 2) – backend `IMPLEMENTED`, coach screen built
 
 Rules and decisions: [SQUAD_DECISIONS.md](SQUAD_DECISIONS.md). Same response envelope and session cookie as every other endpoint.
 
@@ -875,7 +875,7 @@ Rules and decisions: [SQUAD_DECISIONS.md](SQUAD_DECISIONS.md). Same response env
 
 **`POST /api/squads`**: body `{ "sport": "cricket", "date": "2026-12-10" }`. **201** `{ squad, skipped }`, where `skipped` is `[ { playerId, name, reason } ]` for players left out because they are already in another squad that date.
 
-**`GET /api/squads`**: `sport` and `date` are both required. **200** `{ squad }`.
+**`GET /api/squads`**: with `sport` and `date` → **200** `{ squad }` (404 if none). With **no query** → **200** `{ squads: [ { id, sport, date, status } ], count }`, newest date first, so coaches and scouts can find a squad (no members in this list). Only one of the two → 400.
 
 **`GET /api/squads/:id/candidates`**: **200** `{ candidates: [ { playerId, name, average } ] }`: Ready in the sport, not in this squad, not in another squad that date. Sorted like squad members.
 
@@ -906,6 +906,10 @@ Lists squads for the player's sports (and any squad that includes them), newest 
 | 409 | `CONFLICT` | The draft was changed by another request |
 | 422 | `NOT_ELIGIBLE` | The added player isn't Ready in that sport, or is already in this squad; removing a Ready member without a replacement |
 | 422 | `SQUAD_EMPTY` | Locking a squad with no members |
+
+**Backend:** `backend/models/Squad.js`, `backend/services/squadService.js`, `backend/validators/squadValidator.js`, routes under `app/api/squads/` and `app/api/player/squads/`.
+
+**Required tests** (`tests/backend/squads.integration.test.js` unless noted): 1 top five of six; 2 a 95 with one match not considered; 3 four Ready → SHORT; 4 second sport same date refused; 5 locked squad unchanged; 6 closed session edit refused (`sessions.integration.test.js`, "makes the session immutable"); 7 absent player refused for a match (`matches.integration.test.js`, "7: rejects the absent player"). Also: tie for fifth, no score, locked member no longer Ready, scout and player leaks, wrong roles, and simultaneous requests.
 
 **Safety:** unique indexes on `sport + date` and on `date + members.playerId` (ignoring empty squads) stop double selection even with simultaneous requests. Swap and lock update only while the status is still `DRAFT`, in one operation.
 

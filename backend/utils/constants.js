@@ -19,6 +19,11 @@ export const ATTENDANCE_STATUS = Object.freeze({
   ABSENT: "ABSENT",
 });
 
+export const SQUAD_STATUS = Object.freeze({
+  DRAFT: "DRAFT",
+  LOCKED: "LOCKED",
+});
+
 /** A player can play 1 to this many sports. */
 export const MAX_SPORTS_PER_PLAYER = 5;
 

@@ -184,6 +184,26 @@ Judges' review: the multi-academy feature was unnecessary, so the app is back to
 - **Verification:** lint clean, 32 test files / 276 tests, build OK; live test with an old-style player and a two-sport player passed.
 - **Next:** part 3, the squad backend.
 
+## Round 2, part 3: squad backend (2026-12-05)
+
+- `Squad` model with unique indexes on `sport + date` and `date + members.player` (empty squads ignored).
+- `squadService`: generate (top 5 Ready, skips players picked elsewhere that date, retries if a simultaneous request takes one), list, view by role, candidates, swap / remove, lock. Swap and lock are compare-and-set on `{ status: DRAFT, __v }`. Readiness comes only from `readinessService.readinessRows`.
+- Routes: `/api/squads`, `/api/squads/:id/candidates`, `/api/squads/:id/members`, `/api/squads/:id/lock`, `/api/player/squads`.
+- **Verification:** lint clean, 33 test files / 303 tests (27 new squad tests, run 3 times), build OK.
+- **Next:** part 4, the coach screen.
+
+## Round 2, part 4: coach squad screen (2026-12-05)
+
+- `/coach/squad` (nav: Squads): sport and date picker, generate, ranked list with averages ("No score" for none), SHORT badge, skipped-player notice, swap / remove, lock with confirmation, list of all squads.
+- **Verification:** lint clean, 34 test files / 305 tests, build OK; headless-browser run of generate, swap, lock and phone width with no console errors.
+- **Next:** part 5, scout and player screens.
+
+## Round 2, part 5a: player squad result (2026-12-05)
+
+- Player dashboard shows a **Trial squads** card: In / Out, DRAFT / LOCKED and own average only.
+- **Verification:** lint clean, 305 tests, build OK; headless-browser run for one player in and one out.
+- **Next:** part 5b, the scout squad screen.
+
 ## Surprise requirement (4 Nov, 11:00 IST)
 
 Record it here, then update the roadmap and affected contracts.

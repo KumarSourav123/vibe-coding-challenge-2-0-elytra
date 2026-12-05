@@ -27,7 +27,7 @@ frontend/
   utils/               apiClient, sport, date, config, cn
 ```
 
-**Features:** auth, players, sessions, matches, readiness, coach (overview stats), evaluation (judging box), health, landing, onboarding (guided tour).
+**Features:** auth, players, sessions, matches, readiness, coach (overview stats), evaluation (judging box), health, landing, onboarding (guided tour), squads.
 
 ---
 

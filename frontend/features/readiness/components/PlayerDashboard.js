@@ -4,6 +4,7 @@ import PageHeader from "@/frontend/components/layout/PageHeader";
 import Alert from "@/frontend/components/ui/Alert";
 import ErrorState from "@/frontend/components/ui/ErrorState";
 import { LoadingBlock } from "@/frontend/components/ui/Spinner";
+import PlayerSquads from "@/frontend/features/squads/components/PlayerSquads";
 import { useApiQuery } from "@/frontend/hooks/useApiQuery";
 import { getPlayerDashboard } from "../api/readinessApi";
 import PerformanceDetail from "./PerformanceDetail";
@@ -45,7 +46,10 @@ export default function PlayerDashboard() {
         title={`Welcome back, ${firstName}`}
         description={`${profile.sports.join(", ")} · ${profile.age} years · Only you and your coaches can see these records.`}
       />
-      <PerformanceDetail detail={result.data} />
+      <div className="space-y-10">
+        <PlayerSquads />
+        <PerformanceDetail detail={result.data} />
+      </div>
     </>
   );
 }
